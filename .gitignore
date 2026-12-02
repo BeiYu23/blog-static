@@ -41,3 +41,6 @@ backups/
 # ---- local agent governance files (kept on disk, never pushed to remote) ----
 AGENTS.md
 todo.md
+
+# ---- local agent run logs ----
+.dsh-logs/
