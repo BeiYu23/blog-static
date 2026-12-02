@@ -7,6 +7,7 @@ import {
   resolveResponsiveImage,
   responsiveImageQuality,
 } from '@lib/responsive-image';
+import { withBase } from '@lib/utils';
 import type { HTMLAttributes } from 'astro/types';
 
 interface Props extends HTMLAttributes<'img'> {
@@ -50,4 +51,4 @@ const images = hero
     <source srcset={images[0].srcSet.attribute} sizes={attributes.sizes} type="image/avif" />
     <img src={images[1].src} srcset={images[1].srcSet.attribute} {...images[1].attributes} />
   </picture>
-) : <img {...attributes} src={defaultHeroImage} alt={alt} />}
+) : <img {...attributes} src={withBase(defaultHeroImage)} alt={alt} />}

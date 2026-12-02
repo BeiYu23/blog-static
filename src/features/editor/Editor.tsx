@@ -1,5 +1,6 @@
 import { useMediaQuery } from '@hooks/useMediaQuery';
 import { useRetainedValue } from '@hooks/useRetainedValue';
+import { withBase } from '@lib/utils';
 import { type CSSProperties, type MouseEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { copyMarkdown } from './clipboard';
 import type { EditorColophonGroup } from './colophon';
@@ -411,7 +412,7 @@ export default function Editor({ ogEndpoint = '/api/editor/og', colophon = [] }:
   };
   const loadExample = async () => {
     const { default: source } = await import('./shoka-example.md?raw');
-    activate(createDraft(source, 'shoka-features.md'));
+    activate(createDraft(source, 'markdown-example.md'));
   };
 
   const action = (name: string, label: string, onClick: (event: MouseEvent<HTMLButtonElement>) => void, extra = '') => (
@@ -433,7 +434,7 @@ export default function Editor({ ogEndpoint = '/api/editor/og', colophon = [] }:
       style={{ '--editor-split': `${split}%` } as CSSProperties}
     >
       <header className="editor-header">
-        <a className="editor-brand" href="/" title="返回博客">
+        <a className="editor-brand" href={withBase('/')} title="返回博客">
           <span>Koharu</span>
           <small>写作室</small>
         </a>
@@ -612,10 +613,6 @@ export default function Editor({ ogEndpoint = '/api/editor/og', colophon = [] }:
       </div>
       <footer className="editor-status">
         <span>{draft.source.length.toLocaleString()} 字符</span>
-        <a href="/post/note/shoka-features" target="_blank" rel="noreferrer">
-          Shoka 语法演示
-          <EditorIcon name="external" />
-        </a>
       </footer>
       <nav className="editor-mobile-tabs" aria-label="写作室导航">
         <ViewSwitch

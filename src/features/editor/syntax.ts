@@ -135,7 +135,8 @@ export const syntaxEntries: SyntaxEntry[] = [
     label: '音频歌单',
     category: '链接与媒体',
     description: '将歌单链接组织成可切换的音频列表。',
-    source: '{% media audio %}\n- title: 我的歌单\n  list:\n    - https://music.163.com/playlist?id=8676645748\n{% endmedia %}',
+    source:
+      '{% media audio %}\n- title: 我的歌单\n  list:\n    - https://music.163.com/playlist?id=PLAYLIST_ID\n{% endmedia %}',
     notes: ['title 是列表标题，list 下逐行填写链接。网易云内容的可用性取决于配置的 Meting 服务与歌曲权限。'],
   },
   {

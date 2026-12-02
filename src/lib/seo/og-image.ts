@@ -1,4 +1,5 @@
 import { siteConfig } from '@lib/config/site';
+import { absoluteUrl } from '../utils';
 
 /**
  * Get the OG image URL with proper fallback chain
@@ -10,5 +11,7 @@ import { siteConfig } from '@lib/config/site';
  */
 export function getOgImageUrl(cover: string | undefined, site: URL | undefined): string | undefined {
   const imagePath = cover || siteConfig.defaultOgImage || siteConfig.avatar;
-  return imagePath && site ? new URL(imagePath, site).href : undefined;
+  // `absoluteUrl` adds the deploy base first: resolving a bare '/img/x.webp' against a project-site
+  // origin would drop the '/blog-static/' prefix.
+  return absoluteUrl(imagePath ?? '', site);
 }

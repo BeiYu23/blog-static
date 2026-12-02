@@ -1,0 +1,75 @@
+name: Deploy to GitHub Pages
+
+# Builds the static blog and publishes it to GitHub Pages as a PROJECT site,
+# i.e. served from https://<owner>.github.io/blog-static/.
+# That sub-path is what `PUBLIC_BASE_PATH=/blog-static/` feeds into `base` in
+# astro.config.mjs; every site-absolute link goes through `withBase()` so assets,
+# pagefind bundles and RSS stylesheets resolve under the prefix.
+#
+# Repository setting required: Settings -> Pages -> Build and deployment -> Source = "GitHub Actions".
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deploy at a time; a newer push supersedes an in-flight deploy but never cancels
+# the run that is already publishing.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  # Keep this in sync with the repository name; "/" for a user/organisation root site.
+  PUBLIC_BASE_PATH: /blog-static/
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.2
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # `pnpm build` = `koharu migrate --check` + `astro build`.
+      # The migrate check is non-interactive (it only reads content and reports how many
+      # legacy links would need migration), so no `--no-input` flag is needed here.
+      - name: Build
+        run: pnpm build
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

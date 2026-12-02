@@ -2,8 +2,8 @@
 title: 容器查询实战：让卡片自己决定布局
 link: container-queries
 catalog: true
-date: 2026-06-08 22:15:00
-updated: 2026-06-21 10:30:00
+date: 2026-11-25 22:15:00
+updated: 2026-12-02 10:30:00
 description: 同一张文章卡片放在主栏和侧栏里，应该长得不一样。用容器查询代替媒体查询，让组件根据自己的宽度切换布局，并记录几个容易踩的坑。
 cover: /img/cover/12.webp
 tags:

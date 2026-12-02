@@ -1,0 +1,25 @@
+# Normalize line endings so Biome's `lineEnding: "lf"` check and CI agree with the checkout.
+# Without this, a Windows clone with core.autocrlf=true turns every file into CRLF and
+# `pnpm lint` reports ~741 "Formatter would have printed the following content" errors
+# that are purely carriage-return noise.
+* text=auto eol=lf
+
+# Binary assets must never be touched by the eol conversion.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.avif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.mp4 binary
+*.webm binary
+*.pdf binary
+*.zip binary
+
+# Keep shell scripts LF even on Windows.
+*.sh text eol=lf

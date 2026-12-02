@@ -1,5 +1,6 @@
 ---
 import { socialConfig } from '@constants/site-config';
+import { withBase } from '@lib/utils';
 import { Icon } from 'astro-icon/components';
 import { capitalize } from 'es-toolkit';
 
@@ -14,13 +15,14 @@ const columns = Math.ceil(links.length / rows);
   {
     links.map(([key, config]) => {
       const { url, icon, color } = config;
+      // Site-relative entries (`/rss.xml`) follow the deploy base; external URLs and `mailto:` pass through.
       return (
         <div>
           <a
             class="social-link flex-center group relative isolate size-9 overflow-hidden rounded-xl transition-colors duration-300"
             style={color ? `--link-color: ${color}` : ''}
             data-platform={key}
-            href={url}
+            href={withBase(url)}
             title={capitalize(key)}
             data-tooltip-interactive="false"
             data-tooltip-placement="top"

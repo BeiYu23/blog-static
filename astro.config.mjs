@@ -61,6 +61,35 @@ const editorConfig = normalizeEditorConfig(yamlConfig.editor);
 const env = loadEnv(process.env.NODE_ENV || 'production', process.cwd(), '');
 const { ANALYZE } = env;
 const isAnalyze = ANALYZE === 'true';
+
+/**
+ * Normalize the deploy base path into `/prefix/` form.
+ *
+ * `'/'` means "served from the domain root": local dev, a custom domain, or Vercel.
+ * A GitHub Pages **project** site is served from `/<repo>/` instead, so CI sets
+ * `PUBLIC_BASE_PATH=/blog-static/`. Astro exposes the result as
+ * `import.meta.env.BASE_URL`, which `withBase()` in `src/lib/utils.ts` consumes.
+ */
+function normalizeBasePath(raw) {
+  const value = (raw ?? '').trim();
+  if (!value || value === '/') return '/';
+  // A URL path never contains a drive letter or a backslash. Git Bash on Windows rewrites a bare
+  // `/foo/` env value into `C:/Program Files/Git/foo/`, which would silently break every link,
+  // so refuse it loudly and name the fix instead of building a broken site.
+  if (value.includes(':') || value.includes('\\')) {
+    throw new Error(
+      `PUBLIC_BASE_PATH must be a URL path such as /blog-static/, received "${value}". ` +
+        'On Windows Git Bash run the build as: ' +
+        'MSYS2_ENV_CONV_EXCL=PUBLIC_BASE_PATH PUBLIC_BASE_PATH=/blog-static/ pnpm build ' +
+        '(MSYS_NO_PATHCONV=1 breaks the pnpm shim itself; you may also pass a bare ' +
+        'PUBLIC_BASE_PATH=blog-static and the leading/trailing slashes are added here)',
+    );
+  }
+  const withLeadingSlash = value.startsWith('/') ? value : `/${value}`;
+  return withLeadingSlash.endsWith('/') ? withLeadingSlash : `${withLeadingSlash}/`;
+}
+
+const basePath = normalizeBasePath(env.PUBLIC_BASE_PATH ?? process.env.PUBLIC_BASE_PATH);
 // Get robots.txt config from YAML
 const robotsConfig = yamlConfig.seo?.robots;
 
@@ -225,6 +254,9 @@ if (contentConfig.enhanceCodeBlock) shikiTransformers.push(collapsibleCodeTransf
 // https://astro.build/config
 export default defineConfig({
   site: yamlConfig.site.url,
+  // Sub-path the site is served from. `/` (default) keeps dev and root-domain deploys unchanged;
+  // GitHub Pages project sites build with PUBLIC_BASE_PATH=/<repo>/ (see .github/workflows/deploy.yml).
+  base: basePath,
   output: 'static',
   compressHTML: true,
   markdown: {

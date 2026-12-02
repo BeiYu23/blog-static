@@ -121,6 +121,23 @@ pnpm build
 pnpm preview
 ```
 
+### GitHub Pages（本站实际使用）
+
+本站以 **GitHub Pages 项目页**形式发布：`https://beiyu23.github.io/blog-static/`，站点跑在 `/blog-static/` 子路径下。
+
+- 流水线：`.github/workflows/deploy.yml`，`push` 到 `main` 自动构建并发布（也可在 Actions 页手动触发 `workflow_dispatch`）。
+- **仓库设置必须做一次**：Settings → Pages → Build and deployment → Source 选 **GitHub Actions**。
+- 子路径靠环境变量注入，不是写死在代码里：CI 中 `PUBLIC_BASE_PATH=/blog-static/` → `astro.config.mjs` 的 `base`。
+  所有站内绝对路径必须经 `withBase()` / `import.meta.env.BASE_URL`，否则 Pages 上会 404。
+- 换域名或改成根路径部署（Vercel、自定义域名）时：把 `PUBLIC_BASE_PATH` 设为 `/` 或不设，
+  并同步修改 `config/site.yaml` 的 `site.url`。
+
+```bash
+# 本地复现 Pages 构建（Windows Git Bash 用 MSYS2_ENV_CONV_EXCL 豁免该变量；
+# 直接用 MSYS_NO_PATHCONV=1 会连 pnpm 自身的 shim 一起豁免，导致 pnpm 启动失败）
+MSYS2_ENV_CONV_EXCL=PUBLIC_BASE_PATH PUBLIC_BASE_PATH=/blog-static/ pnpm build
+```
+
 | 模式 | 部署方式 | 要求 |
 | --- | --- | --- |
 | 静态博客（默认） | 将 `dist/` 部署到 Vercel、Netlify 或静态文件服务器；Docker 使用 nginx | 无需博客后端 |

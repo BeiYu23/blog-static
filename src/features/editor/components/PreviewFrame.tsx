@@ -1,3 +1,4 @@
+import { withBase } from '@lib/utils';
 import { useEffect, useRef, useState } from 'react';
 
 interface Props {
@@ -58,7 +59,7 @@ export default function PreviewFrame({ source, mode = 'body', example = false, o
       {error && <output className="editor-error">{error}</output>}
       <iframe
         ref={frame}
-        src="/editor/preview"
+        src={withBase('/editor/preview')}
         title={example ? '语法效果示例' : '实际博文实时预览'}
         sandbox="allow-scripts allow-same-origin allow-popups"
         loading={example ? 'lazy' : 'eager'}

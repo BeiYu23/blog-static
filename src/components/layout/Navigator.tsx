@@ -12,7 +12,7 @@ import { useGlideIndicator } from '@hooks/useGlideIndicator';
 import { useIsTablet } from '@hooks/useMediaQuery';
 import { useScrollTrigger } from '@hooks/useScrollTrigger';
 import { Icon } from '@iconify/react';
-import { filterNavItems } from '@lib/utils';
+import { filterNavItems, withBase } from '@lib/utils';
 import { memo, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { defaultLocale, localizedPath, resolveNavName, stripLocaleFromPath } from '@/i18n';
@@ -174,7 +174,8 @@ const Navigator = memo(function Navigator({ currentPath, locale = defaultLocale 
             );
           }
           if (!item.path || !displayName) return null;
-          const localizedUrl = item.localeIndependent ? item.path : localizedPath(item.path, locale);
+          // `localeIndependent` routes skip the locale prefix, but they still live under the deploy base.
+          const localizedUrl = item.localeIndependent ? withBase(item.path) : localizedPath(item.path, locale);
           return (
             <ButtonLink
               key={item.path}

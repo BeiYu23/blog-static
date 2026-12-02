@@ -1,16 +1,21 @@
 ---
+import { withBase } from '@lib/utils';
+
 interface Props {
   locale: string;
 }
 
+// Font stylesheets live in `public/fonts/`, so they need the deploy base; the `url()`s inside each
+// stylesheet are relative and resolve next to it.
 const fonts =
   Astro.props.locale === 'ja'
     ? ['/fonts/GenJyuuGothic-P-Regular/result.css', '/fonts/GenJyuuGothic-P-Bold/result.css']
     : ['/fonts/ChillRoundFRegular/result.css', '/fonts/ChillRoundFBold/result.css'];
+const fontStylesheets = fonts.map(withBase);
 ---
 
-{fonts.map(href => <meta name="koharu-font" content={href} data-rounded-font />)}
-<noscript>{fonts.map(href => <link rel="stylesheet" href={href} />)}</noscript>
+{fontStylesheets.map(href => <meta name="koharu-font" content={href} data-rounded-font />)}
+<noscript>{fontStylesheets.map(href => <link rel="stylesheet" href={href} />)}</noscript>
 
 <script is:inline>
   (function () {

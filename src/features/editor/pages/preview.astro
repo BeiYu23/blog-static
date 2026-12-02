@@ -2,6 +2,7 @@
 import { defaultContentConfig } from '@constants/content-config';
 import { siteConfig } from '@constants/site-config';
 import BootScripts from '@layouts/BootScripts.astro';
+import { withBase } from '@lib/utils';
 import PreviewSurface from '../PreviewSurface';
 import '@styles/index.css';
 import '../editor.css';
@@ -14,7 +15,7 @@ import '../editor.css';
     <meta name="robots" content="noindex" />
     <meta name="description" content="实时预览 Markdown 博文的排版、代码高亮与图表效果。" />
     <title>博文预览 · Koharu</title>
-    <link rel="stylesheet" href="/katex/katex.min.css" />
+    <link rel="stylesheet" href={withBase('/katex/katex.min.css')} />
     <BootScripts />
   </head>
   <body class="editor-preview-page"><PreviewSurface client:only="react" config={defaultContentConfig} author={siteConfig.name} /></body>

@@ -6,7 +6,7 @@ import { RESERVED_ROUTES } from '@constants/router';
 import { christmasConfig, configuredSeriesSlugs, enabledSeriesSlugs, routers, siteConfig } from '@constants/site-config';
 import { getAllTags, getCategoryList, getPostCount, getSortedPosts } from '@lib/content';
 import { getLqipStyle } from '@lib/lqip';
-import { filterNavItems } from '@lib/utils';
+import { filterNavItems, withBase } from '@lib/utils';
 import { Icon } from 'astro-icon/components';
 import { getLocaleFromUrl, localizedPath, resolveNavName, stripLocaleFromPath, t } from '@/i18n';
 import Social from './Social.astro';
@@ -30,7 +30,8 @@ const avatar = siteConfig.avatar ?? '/img/avatar.webp';
 const description = siteConfig.description?.replace(/\s+([/|·])\s+/g, '\u00a0$1 ');
 
 const resolveUrl = (item: Router) =>
-  item.path ? (item.localeIndependent ? item.path : localizedPath(item.path, locale)) : item.path;
+  // `localeIndependent` routes skip the locale prefix, not the deploy base.
+  item.path ? (item.localeIndependent ? withBase(item.path) : localizedPath(item.path, locale)) : item.path;
 
 const stats = [
   { href: localizedPath('/', locale), count: postCount, label: t(locale, 'homeInfo.articles') },

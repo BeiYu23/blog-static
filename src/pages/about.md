@@ -1,34 +1,44 @@
 ---
 layout: ../layouts/PageLayout.astro
-title: "About"
+title: "关于"
 coverTitle: "关于我"
-date: 2025-01-03 01:01:33
-description: "关于我？"
+date: 2026-11-28 21:10:00
+description: "关于这个站和写在上面的人：我是谁、这里写什么、站点怎么搭的、怎么联系我。"
 ---
 
-## 你好，这里是余弦
+## 我是谁
 
-[![github badge](https://img.shields.io/badge/dynamic/json?color=blue&label=Github&query=%24.data.totalSubs&url=https%3A%2F%2Fapi.spencerwoo.com%2Fsubstats%2F%3Fsource%3Dgithub%26queryKey%3Dyusixian)](https://github.com/yusixian)
+BeiYu。写前端，日常和界面、样式、构建流程打交道。
 
-cosine = 余弦 = cos
+这个博客是我的笔记本：把查过、试过、踩过的东西记下来，省掉下次重新查一遍的时间，也顺便把想法整理清楚。
 
-愿热情永存，愿热爱不灭，愿生活无憾
+## 这里写什么
 
-> 我们 都只是无名之辈 \
-> 做你自己最喜欢的事 \
-> 像花一样 肆意绽放 \
-> 不去管 有没有人欣赏
+- **技术笔记** —— 前端开发里的具体问题：CSS 布局、组件设计、构建工具与工具链配置。
+- **学习记录** —— 学到一半、想通一点的东西，写下来才算真的弄懂。
+- **随笔** —— 不值得单独发一条消息、但值得记下来的小事。
 
-### 找到我
+不追热点，也不打算写成教程站。多数文章来自一次真实的排查过程，写得慢，但尽量写清楚。
 
-个人 Telegram 前端频道：日常碎碎念，偶尔掉落优质前端博文推荐、学习资源等
+## 这个站是怎么搭的
 
-https://t.me/cosine_front_end
+- 基于 [astro-koharu](https://github.com/cosZone/astro-koharu) 主题，用 [Astro](https://astro.build/) 构建。
+- 纯静态：页面在构建阶段就生成好，托在 GitHub Pages 上，没有后端、没有数据库。
+- 没有评论、没有统计 —— 需要服务端的东西一概没接，站点不跟踪访客。
+- 搜索是构建时生成的静态索引（[Pagefind](https://pagefind.app/)），同样不依赖第三方服务。
+- 文章就是仓库里的 Markdown 文件，改完推上去，构建流水线自动发布。
 
-Gitbook 前端学习记录
+## 最近在关注
 
-https://book.cosine.ren/
+- CSS 新特性：容器查询、`:has()`、层叠层这些能少写一点样式的语法。
+- 静态站的性能与可访问性：LCP、字体加载、键盘操作是不是都顺手。
+- 前端工具链：Vite / Rolldown 这一代构建器的取舍。
+- 把技术笔记写得让人看懂这件事本身。
 
-[![GitHub State](https://git-stats.cosine.ren/api?username=yusixian&theme=dark&show_icons=true&hide_border=true)](https://github.com/anuraghazra/github-readme-stats)
+## 联系我
 
-[![GitHub Streak](https://github-readme-streak-stats-rust-tau.vercel.app?user=yusixian&theme=dark&date_format=%5BY%20%5DM%20&hide_border=true)](https://git.io/streak-stats)
+- GitHub：[@BeiYu23](https://github.com/BeiYu23)
+- 邮箱：[2919063288@qq.com](mailto:2919063288@qq.com)
+- 本站源码：<https://github.com/BeiYu23/blog-static>
+
+文章欢迎转载，注明出处即可。内容有错误，或者哪句话没讲清楚，发邮件告诉我，我会改。

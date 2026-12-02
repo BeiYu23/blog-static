@@ -7,6 +7,85 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 // =============================================================================
+// Deploy base path
+// =============================================================================
+
+/** Schemes, protocol-relative URLs and bare anchors that must never receive a base prefix. */
+const EXTERNAL_URL = /^(?:[a-z][a-z\d+.-]*:|\/\/)/i;
+
+/** Normalize `import.meta.env.BASE_URL` into `/prefix/` form; `'/'` means "no prefix". */
+function normalizeBasePath(base: string | undefined): string {
+  const value = (base ?? '').trim();
+  if (!value || value === '/') return '/';
+  const withLeadingSlash = value.startsWith('/') ? value : `/${value}`;
+  return withLeadingSlash.endsWith('/') ? withLeadingSlash : `${withLeadingSlash}/`;
+}
+
+/**
+ * The deploy base path, always with a leading and trailing slash (`'/'` when none).
+ *
+ * Set by `base` in `astro.config.mjs` (from `PUBLIC_BASE_PATH`): `'/'` for a
+ * domain root, `'/blog-static/'` for a GitHub Pages project site.
+ */
+export function getBasePath(): string {
+  return normalizeBasePath(import.meta.env.BASE_URL);
+}
+
+/**
+ * Prefix a site-absolute path with the deploy base path.
+ *
+ * Idempotent, so a value may pass through several layers unharmed. External URLs
+ * (`https:`, `mailto:`, `data:`, protocol-relative) and bare anchors (`#id`) are
+ * returned untouched; query strings and fragments are preserved.
+ *
+ * @example
+ * ```ts
+ * withBase('/post/hello')    // base '/blog-static/' => '/blog-static/post/hello'
+ * withBase('/')              // => '/blog-static/'
+ * withBase('/post/hello')    // base '/' => '/post/hello'
+ * withBase('https://a.com')  // => 'https://a.com'
+ * ```
+ */
+export function withBase(path: string): string {
+  const base = getBasePath();
+  if (!path) return base;
+  if (EXTERNAL_URL.test(path) || path.startsWith('#')) return path;
+  if (base === '/') return path;
+
+  const baseWithoutTrailingSlash = base.slice(0, -1);
+  if (path === baseWithoutTrailingSlash || path.startsWith(base)) return path;
+
+  return `${base}${path.replace(/^\/+/, '')}`;
+}
+
+/**
+ * Remove the deploy base prefix from a pathname, yielding the site-relative route.
+ * A no-op when the site is served from the domain root or the path has no prefix.
+ *
+ * @example stripBase('/blog-static/post/hello') // => '/post/hello'
+ */
+export function stripBase(pathname: string): string {
+  const base = getBasePath();
+  if (base === '/') return pathname;
+  if (pathname === base.slice(0, -1)) return '/';
+  if (!pathname.startsWith(base)) return pathname;
+  return `/${pathname.slice(base.length)}`;
+}
+
+/**
+ * Resolve a site-absolute path to a full URL, deploy base included.
+ *
+ * `site` is `Astro.site`; resolving `withBase(path)` as a root-absolute URL keeps
+ * the base intact even when `site` itself also carries the project-page path.
+ *
+ * @example absoluteUrl('/img/avatar.webp', Astro.site)
+ * // base '/blog-static/' => 'https://user.github.io/blog-static/img/avatar.webp'
+ */
+export function absoluteUrl(path: string, site: URL | undefined): string | undefined {
+  return site ? new URL(withBase(path), site).href : undefined;
+}
+
+// =============================================================================
 // Number Formatting
 // =============================================================================
 

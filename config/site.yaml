@@ -11,24 +11,25 @@
 # Site Basic Information
 # =============================================================================
 site:
-  title: 余弦の博客 # 网站名称
-  alternate: cosine # 网站英文名称 用于页脚、Logo、@ handle 等
-  subtitle: WA 的一声就哭了 # 网站副标题
-  name: cos # 作者名称 - 请修改为你的名字
-  description: 一个基于 Astro 的现代化博客主题 # 网站描述
+  title: BeiYu 的博客 # 网站名称
+  alternate: BeiYu # 网站英文名称 用于页脚、Logo、@ handle 等
+  subtitle: 记录代码与生活 # 网站副标题
+  name: BeiYu # 作者名称
+  description: BeiYu 的个人博客，记录技术笔记与生活随笔 # 网站描述
   avatar: /img/avatar.webp # 网站头像
   showLogo: false # 是否显示图形 Logo；默认显示站点名称，启用后可替换 src/assets/svg/logo.svg
-  author: Author # 作者名称 - 请修改为你的名字
-  url: https://koharu.cosine.ren # 站点 URL 用于 RSS 和 SEO
+  author: BeiYu # 作者名称
+  # 站点 URL 用于 RSS 和 SEO：GitHub Pages 项目页地址，只写站点根、不要拼 base 子路径
+  url: https://beiyu23.github.io/blog-static
   defaultOgImage: /img/avatar.webp # 默认 Open Graph 图片
-  startYear: 2024 # 建站年份
+  startYear: 2026 # 建站年份
   timezone: Asia/Shanghai # 时区配置 (IANA 格式)，用于日期显示和处理
   keywords: # SEO 关键词 (全局)
     - 博客
     - Astro
     - 技术
     - 前端
-    # 请根据你的网站内容添加关键词
+    - BeiYu
   # breadcrumbHome: 首页  # 面包屑导航中首页的显示名称（默认: '首页'）
   # icp:                         # ICP 备案号（可自定义链接）
   #   text: "粤ICP备xxxxxxxxxx号"
@@ -45,6 +46,7 @@ site:
 # locales: 支持的语言列表
 #   - code: 语言代码（BCP 47 短格式，如 'zh', 'en', 'ja'）
 #   - label: 语言显示名称（如 '中文', 'English'）
+#   - enabled: false 表示内容保留但关闭该语言的路由（只站中文，其余三语已关闭）
 # -----------------------------------------------------------------------------
 i18n:
   defaultLocale: zh
@@ -53,11 +55,13 @@ i18n:
       label: 中文
     - code: en
       label: English
-      # enabled: false  # 内容存在但暂时禁用（保留内容但不生成路由）
+      enabled: false # 内容存在但暂时禁用（保留内容但不生成路由）
     - code: ja
       label: 日本語
+      enabled: false # 暂不启用日文路由
     - code: ko
       label: 한국어
+      enabled: false # 暂不启用韩文路由
 
 # =============================================================================
 # Category Map
@@ -73,7 +77,6 @@ categoryMap:
   # Secondary categories (for nested paths)
   前端: front-end
   CSS: css
-  番剧: anime
   # Add more as needed:
   # 书摘: reading
   # 后端: back-end
@@ -98,15 +101,16 @@ featuredCategories:
   - link: note # 对应 categoryMap 中 笔记: note
     label: 笔记
     image: /img/cover/4.webp
-    description: 技术笔记、学习笔记
+    description: 技术笔记、学习记录
   - link: note/front-end # 嵌套分类：笔记/前端
     label: 前端
     image: /img/cover/1.webp
-    description: 前端技术相关
-  - link: tools # 对应 categoryMap 中 工具: tools
-    label: 工具
-    image: /img/cover/11.webp
-    description: 工具使用、效率提升
+    description: 前端开发相关
+  # 只保留站内已有文章的分类：分类页由文章动态生成，链接到空分类会 404
+  # - link: tools # 对应 categoryMap 中 工具: tools
+  #   label: 工具
+  #   image: /img/cover/11.webp
+  #   description: 工具使用、效率提升
 
 # =============================================================================
 # Featured Series
@@ -126,31 +130,20 @@ featuredCategories:
 #   links: 相关链接配置（可选）
 # -----------------------------------------------------------------------------
 featuredSeries:
+  # 系列功能默认关闭：等有系列文章（周刊）后再把 enabled 改回 true，
+  # 同时在 navigation 段里恢复「周刊」菜单项（/weekly）。
   - slug: weekly # URL 路径: /weekly
     categoryName: 周刊 # 必须与 categoryMap 中的分类名匹配
-    label: 我的周刊 # 简短名称
+    label: 周刊 # 简短名称
     fullName: 我的技术周刊 # 完整名称
     description: | # 支持多行 Markdown
-      这是周刊/系列文章功能的示例配置。
-      你可以用它来发布定期更新的系列内容，如技术周刊、读书笔记系列等。
-      设置 enabled: false 可以关闭此功能。
+      定期整理的技术周刊，记录这一周看到、用到、想到的东西。
     cover: /img/weekly_header.webp # 系列页面头图
-    enabled: true # 启用此系列
+    enabled: false # 关闭此系列（无系列文章时避免出现空页面）
     icon: ri:newspaper-line # 导航图标
     links: # 相关链接（可选）
-      github: https://github.com/your-username/your-repo # (可选) GitHub 仓库
+      github: https://github.com/BeiYu23/blog-static # (可选) GitHub 仓库
       rss: /rss.xml # (可选) RSS 订阅链接
-      # chrome: https://chromewebstore.google.com/detail/your-extension-id # (可选) 浏览器插件
-      # docs: https://your-docs-url # (可选) 文档链接
-  # 示例：添加第二个系列（取消注释启用）
-  # - slug: reading # URL 路径: /reading
-  #   categoryName: 书摘
-  #   label: 读书笔记
-  #   fullName: 我的读书笔记
-  #   description: 阅读记录与读后感
-  #   cover: /img/weekly_header.webp # 记得添加，我这里就是个示例
-  #   enabled: true
-  #   icon: ri:book-read-line
 
 # =============================================================================
 # Social Links
@@ -166,11 +159,11 @@ featuredSeries:
 # -----------------------------------------------------------------------------
 social:
   github:
-    url: https://github.com/your-username # 替换为你的 GitHub 链接
+    url: https://github.com/BeiYu23 # GitHub 主页
     icon: ri:github-fill # Remix Icon 的 GitHub 图标
     color: '#191717' # (可选) 图标颜色
   email:
-    url: mailto:your@email.com # 替换为你的邮箱，需加 mailto: 前缀
+    url: mailto:2919063288@qq.com # 邮箱，需加 mailto: 前缀
     icon: ri:mail-line
     color: '#55acd5'
   rss:
@@ -221,21 +214,23 @@ social:
 #   - description: (可选) 分组说明
 # -----------------------------------------------------------------------------
 friends:
-  groups:
-    - id: familiar
-      title: 熟人
-      description: 常有交流、彼此熟悉的朋友。
-    - id: community
-      title: 友链小伙伴
-      description: 通过博客结识、交换友链的小伙伴。
-    - id: following
-      title: 单向关注
-      description: 喜欢阅读、推荐给大家的博客。
+  # 友链暂时留空（空列表时页面显示「暂无友链」的占位）；
+  # 有真实友链后再取消下面 groups / data 的注释，按示例格式填写。
+  # groups:
+  #   - id: familiar
+  #     title: 熟人
+  #     description: 常有交流、彼此熟悉的朋友。
+  #   - id: community
+  #     title: 友链小伙伴
+  #     description: 通过博客结识、交换友链的小伙伴。
+  #   - id: following
+  #     title: 单向关注
+  #     description: 喜欢阅读、推荐给大家的博客。
   intro:
     title: 友情链接 # 页面标题
     subtitle: 欢迎交换友链！ # 页面副标题
     applyTitle: 申请友链 # 申请区块标题
-    applyDesc: 请在本页留言，格式如下 # 申请说明
+    applyDesc: 站点暂未开放评论区，把下面的信息发到 2919063288@qq.com 即可，格式如下 # 申请说明
     exampleYaml: | # 申请格式示例，会显示在页面上
       - site: 你的博客名称 # 站点名称
         url: https://your-blog.com/ # 站点网址
@@ -243,63 +238,15 @@ friends:
         desc: 站点简介 # 站点简介
         image: https://your-blog.com/avatar.jpg # 头像链接
         color: "#ffc0cb" # 主题色（可选）
-  data: # 友链列表；同组内按这里的顺序展示
-    - site: 余弦の博客
-      url: https://blog.cosine.ren
-      owner: cos
-      desc: FE / ACG / 手工 / 深色模式强迫症 / INFP / 兴趣广泛养两只猫的老宅女 / remote
-      image: https://blog.cosine.ren/img/avatar.webp
-      color: '#ed788b'
-      group: familiar
-    - site: 示例博客 A
-      url: https://example-a.com
-      owner: Alice
-      desc: 一个热爱技术的开发者
-      image: https://api.dicebear.com/7.x/avataaars/svg?seed=Alice
-      color: '#BEDCFF'
-      group: familiar
-    - site: 示例博客 B
-      url: https://example-b.com
-      owner: Bob
-      desc: 分享生活与技术的小站
-      image: https://api.dicebear.com/7.x/avataaars/svg?seed=Bob
-      color: '#FBC1CC'
-      group: community
-    - site: 示例博客 C
-      url: https://example-c.com
-      owner: Carol
-      desc: 记录学习与成长的地方
-      image: https://api.dicebear.com/7.x/avataaars/svg?seed=Carol
-      color: '#ABDCFF'
-      group: community
-    - site: 示例博客 D
-      url: https://example-d.com
-      owner: Dave
-      desc: 喜欢折腾键盘和终端
-      image: https://api.dicebear.com/7.x/avataaars/svg?seed=Dave
-      color: '#C8E6C9'
-      group: community
-    - site: 示例博客 E
-      url: https://example-e.com
-      owner: Eve
-      desc: 设计、插画与日常碎碎念
-      image: https://api.dicebear.com/7.x/avataaars/svg?seed=Eve
-      color: '#E1BEE7'
-      group: following
-    - site: 示例博客 F
-      url: https://example-f.com
-      owner: Frank
-      desc: 长文写作与阅读笔记
-      image: https://api.dicebear.com/7.x/avataaars/svg?seed=Frank
-      color: '#FFE0B2'
-      group: following
-    # 不写 group（或写了不存在的分组 id）的友链会归入最后的「未分组」
-    - site: 示例博客 G
-      url: https://example-g.com
-      owner: Grace
-      desc: 还没想好放在哪一组的新朋友
-      image: https://api.dicebear.com/7.x/avataaars/svg?seed=Grace
-      color: '#B2EBF2'
+  # data: # 友链列表；同组内按这里的顺序展示
+  #   - site: 示例博客
+  #     url: https://example.com/
+  #     owner: 站长昵称
+  #     desc: 一句话简介
+  #     image: https://example.com/avatar.jpg
+  #     color: '#BEDCFF' # (可选) 主题色
+  #     group: familiar # (可选) 对应上面 groups 里的 id
+  data: [] # 暂无友链
 
 # =============================================================================
 # Announcements
@@ -449,6 +396,7 @@ moments:
 # Writing Room
 # 写作室 - 默认关闭，开启后生成 /editor/ 和 /editor/preview/，并显示已有导航入口
 # 使用本地 CMS 编辑文章时也需要开启；修改后重启开发服务器或重新构建
+# 说明：写作室完全在浏览器本地工作（草稿存 localStorage），不需要后端服务
 # =============================================================================
 editor:
   enabled: true
@@ -579,10 +527,11 @@ navigation:
     icon: ri:home-heart-fill # 图标
   # - name: 书摘
   #   path: /reading
-  - name: 周刊
-    nameKey: nav.weekly
-    path: /weekly
-    icon: ri:newspaper-line
+  # 周刊：对应 featuredSeries 里的 weekly 系列，系列关闭时菜单一并注释
+  # - name: 周刊
+  #   nameKey: nav.weekly
+  #   path: /weekly
+  #   icon: ri:newspaper-line
   # Optional explicit Moments position. When omitted, enabled Moments is inserted after Archives.
   # - feature: moments
   #   icon: ri:chat-smile-3-fill
@@ -610,10 +559,11 @@ navigation:
     nameKey: nav.about
     path: /about
     icon: fa6-regular:circle-user
-  - name: 歌单
-    nameKey: nav.music
-    path: /music
-    icon: ri:music-2-fill
+  # 歌单：需要网易云歌单 / Meting API 服务地址，按需开启
+  # - name: 歌单
+  #   nameKey: nav.music
+  #   path: /music
+  #   icon: ri:music-2-fill
   - name: 写作室
     path: /editor
     localeIndependent: true
@@ -642,6 +592,8 @@ navigation:
 
 # =============================================================================
 # Comment System
+# =============================================================================
+# 评论系统默认关闭：需要个人密钥 / 服务地址（giscus 的 repoId、Waline / Twikoo 服务端等），按需开启
 # =============================================================================
 # provider: 评论系统提供商 ('remark42' | 'giscus' | 'waline' | 'twikoo' | 'none')
 #           设为 'none' 或不设置时禁用评论系统
@@ -755,15 +707,16 @@ comment:
   #   # turnstileKey: ''               # Cloudflare Turnstile Key (可选)
   #   # locale:                        # 自定义语言显示 (可选)
   #   #   placeholder: '请留言...'      # 自定义输入框占位文本
-  twikoo:
-    envId: https://your-twikoo.vercel.app  # Twikoo 环境 ID (腾讯云) 或 Vercel 环境地址 (必填)
-    # region: ap-shanghai              # 环境地域，默认为 ap-shanghai
-    # path: location.pathname          # 用于区分不同文章的自定义 js 路径
-    # lang: zh-CN                     # 语言 (默认: 'zh-CN')
+  # twikoo: # 需要自建 Twikoo 环境，按需开启
+  #   envId: https://your-twikoo.vercel.app  # Twikoo 环境 ID (腾讯云) 或 Vercel 环境地址 (必填)
+  #   region: ap-shanghai              # 环境地域，默认为 ap-shanghai
+  #   path: location.pathname          # 用于区分不同文章的自定义 js 路径
+  #   lang: zh-CN                     # 语言 (默认: 'zh-CN')
 
 # =============================================================================
 # Analytics (Umami)
 # =============================================================================
+# 统计默认关闭：需要个人 Umami 网站 ID 与服务地址，按需开启
 # id: Umami 网站 ID
 # endpoint: Umami 服务器地址
 # enabled: 是否启用统计
@@ -774,7 +727,7 @@ comment:
 # -----------------------------------------------------------------------------
 analytics:
   umami:
-    enabled: true
+    enabled: false
     id: your-umami-id
     endpoint: https://stats.example.com
     # statistics_display:
@@ -803,18 +756,16 @@ seo:
     # host: true                       # 可选：添加 Host 指令（Yandex）
 
 # =============================================================================
-# Christmas/Seasonal Features
+# BGM (底部背景音乐播放器)
+# 需要网易云歌单链接与 Meting API 服务地址，按需开启
 # =============================================================================
 bgm:
-  enabled: true  # (有 audio 时自动启用，显式 false 可禁用)
+  enabled: false # (有 audio 时自动启用，显式 false 可禁用)
   # metingApi: https://163.hyc.moe/  # Meting API 地址，默认为 https://163.hyc.moe/，推荐自部署
-  audio:
-    - title: 最爱山山
-      list:
-        - https://music.163.com/playlist?id=8676645748
-    - title: Love Vocaloid
-      list:
-        - https://music.163.com/playlist?id=8882890045
+  # audio: # 歌单分组示例，取消注释并填自己的歌单地址
+  #   - title: 我的歌单
+  #     list:
+  #       - https://music.163.com/playlist?id=YOUR_PLAYLIST_ID
 
 christmas:
   enabled: false # 总开关
@@ -836,16 +787,17 @@ christmas:
 # =============================================================================
 # Bangumi (Media Tracking)
 # 追番页面 - 注释掉整个 bangumi 段即可关闭（页面 + 导航自动隐藏）
+# 需要个人 Bangumi 用户 ID，按需开启
 # =============================================================================
 # 字段说明：
 #   userId: Bangumi 用户名或数字 ID（必填）
 #   label: 导航显示名称（可选，默认：追番）
 #   icon: 导航图标，Iconify 格式（可选，默认：ri:bilibili-fill）
 # -----------------------------------------------------------------------------
-bangumi:
-  userId: cosine
-  # label: 追番
-  # icon: ri:bilibili-fill
+# bangumi:
+#   userId: your-bangumi-id
+#   label: 追番
+#   icon: ri:bilibili-fill
 
 # =============================================================================
 # Development Tools (Dev Only)
@@ -862,7 +814,7 @@ bangumi:
 #     - urlTemplate: URL 模板，支持占位符 {path}（文件绝对路径）
 # -----------------------------------------------------------------------------
 dev:
-  localProjectPath: '/Users/yourname/path/to/astro-koharu' # 请修改为你的项目绝对路径
+  localProjectPath: 'E:/workspace/Repo/blog' # 本地项目绝对路径（仅开发环境使用）
   contentRelativePath: 'src/content/blog'
   editors:
     - id: vscode

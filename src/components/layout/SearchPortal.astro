@@ -69,7 +69,8 @@ const bundlePath = `${import.meta.env.BASE_URL}pagefind/`;
     // The body stylesheet is replaced on navigation; check the current link on every open.
     await loadSearchStyles();
     const portal = document.getElementById('search-component-portal');
-    const path = `${portal?.dataset.bundlePath ?? '/pagefind/'}pagefind-component-ui.js`;
+    // Fallback only: the portal dataset above always carries the base-aware bundle path.
+    const path = `${portal?.dataset.bundlePath ?? `${import.meta.env.BASE_URL}pagefind/`}pagefind-component-ui.js`;
     searchUI ??= import(/* @vite-ignore */ path).catch((error) => {
       searchUI = undefined;
       throw error;

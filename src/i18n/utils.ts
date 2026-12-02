@@ -5,6 +5,7 @@
  * Designed as pure functions for testability and SSR compatibility.
  */
 
+import { stripBase, withBase } from '@lib/utils';
 import { defaultLocale, isLocaleSupported } from './config';
 import { translations } from './translations';
 import { uiStrings as defaultStrings } from './translations/zh';
@@ -70,8 +71,9 @@ function tryTranslate(locale: Locale, key: string, params?: TranslationParams): 
 /**
  * Extract locale from a URL pathname.
  *
- * Strategy: check if the first path segment is a supported locale code.
- * If not (or for default locale URLs without prefix), return defaultLocale.
+ * Strategy: strip the deploy base path, then check if the first path segment is a
+ * supported locale code. If not (or for default locale URLs without prefix),
+ * return defaultLocale.
  *
  * Note: URLs with the default locale prefix (e.g., '/zh/post/hello') are treated
  * as defaultLocale by this parser, but the static site does not generate routes
@@ -84,10 +86,11 @@ function tryTranslate(locale: Locale, key: string, params?: TranslationParams): 
  * getLocaleFromUrl('/en/')            // => 'en'
  * getLocaleFromUrl('/')               // => 'zh' (default)
  * getLocaleFromUrl('/zh/post/hello')  // => 'zh' (default — prefix ignored)
+ * getLocaleFromUrl('/blog-static/en/post/hello')  // => 'en' (base stripped)
  * ```
  */
 export function getLocaleFromUrl(pathname: string): Locale {
-  const segments = pathname.split('/').filter(Boolean);
+  const segments = stripBase(pathname).split('/').filter(Boolean);
   const firstSegment = segments[0];
 
   if (firstSegment && firstSegment !== defaultLocale && isLocaleSupported(firstSegment)) {
@@ -98,41 +101,45 @@ export function getLocaleFromUrl(pathname: string): Locale {
 }
 
 /**
- * Generate a locale-aware path.
+ * Generate a locale-aware path, deploy base included.
  *
  * - Default locale: no prefix (e.g., '/post/hello')
  * - Other locales: prefixed (e.g., '/en/post/hello')
+ * - Both then get the deploy base (e.g., '/blog-static/en/post/hello'), so a single
+ *   call site produces a link that works on a GitHub Pages project site as well as
+ *   at the domain root.
  *
  * @example
  * ```ts
- * localizedPath('/post/hello', 'zh')  // => '/post/hello'
+ * localizedPath('/post/hello', 'zh')  // => '/post/hello'   (base '/')
  * localizedPath('/post/hello', 'en')  // => '/en/post/hello'
  * localizedPath('/', 'en')            // => '/en'
+ * localizedPath('/post/hello', 'zh')  // => '/blog-static/post/hello' (base '/blog-static/')
  * ```
  */
 export function localizedPath(path: string, locale: Locale = defaultLocale): string {
   // Ensure path starts with /
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  const localePath = locale === defaultLocale ? normalizedPath : `/${locale}${normalizedPath}`;
 
-  if (locale === defaultLocale) {
-    return normalizedPath;
-  }
-
-  return `/${locale}${normalizedPath}`;
+  return withBase(localePath);
 }
 
 /**
  * Strip the locale prefix from a pathname, returning the locale-free path.
+ * The deploy base path is stripped as well, so the result is a bare route.
  *
  * @example
  * ```ts
  * stripLocaleFromPath('/en/post/hello')  // => '/post/hello'
  * stripLocaleFromPath('/post/hello')     // => '/post/hello'
  * stripLocaleFromPath('/en')             // => '/'
+ * stripLocaleFromPath('/blog-static/en/post/hello') // => '/post/hello'
  * ```
  */
 export function stripLocaleFromPath(pathname: string): string {
-  const segments = pathname.split('/').filter(Boolean);
+  const baseLessPath = stripBase(pathname);
+  const segments = baseLessPath.split('/').filter(Boolean);
   const firstSegment = segments[0];
 
   if (firstSegment && firstSegment !== defaultLocale && isLocaleSupported(firstSegment)) {
@@ -140,7 +147,7 @@ export function stripLocaleFromPath(pathname: string): string {
     return rest ? `/${rest}` : '/';
   }
 
-  return pathname;
+  return baseLessPath;
 }
 
 /**

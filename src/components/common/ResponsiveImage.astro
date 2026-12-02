@@ -1,6 +1,7 @@
 ---
 import { Picture } from 'astro:assets';
 import { resolveResponsiveImage, responsiveImageQuality } from '@lib/responsive-image';
+import { withBase } from '@lib/utils';
 import type { HTMLAttributes } from 'astro/types';
 
 interface Props extends HTMLAttributes<'img'> {
@@ -26,4 +27,4 @@ const image = await resolveResponsiveImage(src, maxWidth);
     quality={responsiveImageQuality}
     pictureAttributes={{ class: 'contents' }}
   />
-) : <img {...attributes} src={src} alt={alt} />}
+) : <img {...attributes} src={withBase(src)} alt={alt} />}

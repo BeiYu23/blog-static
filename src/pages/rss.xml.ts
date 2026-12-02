@@ -4,6 +4,7 @@ import { siteConfig } from '@constants/site-config';
 import { getCategoryArr, getPostSlug, getSortedPosts } from '@lib/content';
 import { encodeSlug } from '@lib/route';
 import { buildRssItemFields } from '@lib/rss-utils';
+import { withBase } from '@lib/utils';
 import type { APIContext } from 'astro';
 import type { BlogPost } from 'types/blog';
 import { defaultLocale } from '@/i18n';
@@ -21,7 +22,9 @@ export async function GET(context: APIContext) {
     description: siteConfig.subtitle || 'No description',
     site,
     trailingSlash: false,
-    stylesheet: '/rss/feed.xsl', // https://docs.astro.build/en/recipes/rss/#adding-a-stylesheet
+    // Both the stylesheet and item links are emitted as root-absolute paths, so they must carry the
+    // deploy base: `new URL('/post/x', site)` would drop '/blog-static/' on a GitHub Pages project site.
+    stylesheet: withBase('/rss/feed.xsl'),
     items: posts.slice(0, 20).map((post: BlogPost) => {
       // 获取分类数组
       const categoryArr = getCategoryArr(post.data.categories?.[0]);
@@ -35,7 +38,7 @@ export async function GET(context: APIContext) {
       ];
 
       const postSlug = getPostSlug(post);
-      const postLink = `/post/${encodeSlug(postSlug)}`;
+      const postLink = withBase(`/post/${encodeSlug(postSlug)}`);
       const { title, description, content } = buildRssItemFields(post, defaultLocale);
 
       return {

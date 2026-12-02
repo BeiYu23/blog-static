@@ -1,4 +1,5 @@
 import { siteConfig, socialConfig } from '@constants/site-config';
+import { withBase } from '@lib/utils';
 import type { APIContext } from 'astro';
 import { capitalize } from 'es-toolkit';
 
@@ -6,6 +7,9 @@ import { capitalize } from 'es-toolkit';
 const toRemixIconClass = (icon: string) => icon.replace(':', '-');
 
 export async function GET(_context: APIContext) {
+  // The stylesheet and avatar are served from `public/`, so both need the deploy base.
+  const stylesheetHref = withBase('/rss/feed.css');
+  const avatarSrc = withBase(siteConfig.avatar ?? '/img/avatar.webp');
   const socialLinks = Object.entries(socialConfig)
     .map(
       ([key, config]) =>
@@ -26,7 +30,7 @@ export async function GET(_context: APIContext) {
                 <title><xsl:value-of select="/rss/channel/title" /> - RSS Feed</title>
                 <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
                 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
-                <link rel="stylesheet" type="text/css" href="/rss/feed.css" />
+                <link rel="stylesheet" type="text/css" href="${stylesheetHref}" />
                 <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css"
                     rel="stylesheet" />
                 <link
@@ -47,7 +51,7 @@ export async function GET(_context: APIContext) {
                         <div class="profile-card">
                             <div class="avatar-wrapper">
                                 <div class="avatar-container">
-                                    <img src="${siteConfig.avatar}" alt="${siteConfig.name}" class="avatar" />
+                                    <img src="${avatarSrc}" alt="${siteConfig.name}" class="avatar" />
                                     <div class="cat-ear left"></div>
                                     <div class="cat-ear right"></div>
                                 </div>

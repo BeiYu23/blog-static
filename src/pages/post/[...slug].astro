@@ -33,6 +33,7 @@ import { toPostRef } from '@lib/content/transforms';
 import { formatForSeo } from '@lib/date';
 import { encodeSlug } from '@lib/route';
 import { getOgImageUrl } from '@lib/seo/og-image';
+import { absoluteUrl, stripBase, withBase } from '@lib/utils';
 import { Icon } from 'astro-icon/components';
 import { Comment } from '@/components/comment';
 import PostMarkdownActions from '@/components/post/PostMarkdownActions';
@@ -77,6 +78,8 @@ const finalDescription = getPostDescription(post, locale);
 
 // OGP image for BlogPosting schema (uses same fallback chain as Layout)
 const ogImage = getOgImageUrl(post?.data.cover, Astro.site);
+// Structured data needs the absolute, deploy-base aware URL of this page.
+const selfUrl = absoluteUrl(`${stripBase(Astro.url.pathname)}${Astro.url.search}`, Astro.site) ?? Astro.url.href;
 
 const categoryKeywords = categories?.length ? categories.flat() : [];
 const postKw = postKeywords?.length ? postKeywords : [...tags, ...categoryKeywords];
@@ -95,7 +98,7 @@ const jsonLd = {
   datePublished: formatForSeo(date),
   ...(post.data.updated && { dateModified: formatForSeo(post.data.updated) }),
   ...(ogImage && { image: ogImage }),
-  mainEntityOfPage: Astro.url.href,
+  mainEntityOfPage: selfUrl,
 };
 
 const categoryArr = getCategoryArr(categories?.[0]);
@@ -127,7 +130,7 @@ const breadcrumbListItems = [
     '@type': 'ListItem',
     position: index + 2,
     name: category.name,
-    item: new URL(category.link, Astro.site).href,
+    item: absoluteUrl(category.link, Astro.site),
   })),
   {
     '@type': 'ListItem',
@@ -193,7 +196,7 @@ if (post.data.description) {
 >
   <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd)} />
-  {hasMath && <link slot="head" rel="stylesheet" href="/katex/katex.min.css" />}
+  {hasMath && <link slot="head" rel="stylesheet" href={withBase('/katex/katex.min.css')} />}
   <TwoColumnLayout post={post}>
     <Cover slot="cover" data={post} />
     <HomeSider slot="sider" type={HomeSiderType.POST} post={post} />

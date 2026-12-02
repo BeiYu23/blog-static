@@ -18,27 +18,34 @@ import {
   wideHeroMedia,
 } from '@lib/responsive-image';
 import { getOgImageUrl } from '@lib/seo/og-image';
+import { absoluteUrl, stripBase, withBase } from '@lib/utils';
 import { SEO } from 'astro-seo';
 import { defaultLocale, getAlternateUrl, getHtmlLang, isI18nEnabled, localeList, localizedPath } from '@/i18n';
 
 const { meta } = Astro.props;
 const { locale, title, description, openGraph, robots, includeLocaleAlternates = true } = meta;
 
-const resolveAbsoluteUrl = (value: string | undefined) => (value ? new URL(value, Astro.site).href : undefined);
+// Always go through `absoluteUrl` so the deploy base survives on a project site: `new URL('/img/x.webp', site)`
+// would drop the `/blog-static/` prefix, and `Astro.url` is not guaranteed to carry it either.
+const resolveAbsoluteUrl = (value: string | undefined) => (value ? absoluteUrl(value, Astro.site) : undefined);
+const selfPath = `${stripBase(Astro.url.pathname)}${Astro.url.search}`;
 
 const ogImage = resolveAbsoluteUrl(openGraph?.image) ?? getOgImageUrl(meta.coverImage, Astro.site);
 const ogTitle = openGraph?.title ?? title;
 const ogDescription = openGraph?.description ?? description;
-const canonicalHref = meta.canonical ?? Astro.url.href;
+const canonicalHref = resolveAbsoluteUrl(meta.canonical) ?? resolveAbsoluteUrl(selfPath) ?? selfPath;
 const ogUrl = resolveAbsoluteUrl(openGraph?.url) ?? canonicalHref;
 
 const keywords = meta.keywords || siteConfig.keywords || [siteConfig.title];
 const rssFeeds = meta.rssFeeds ?? [
-  { href: new URL(localizedPath('/rss.xml', locale), Astro.site).href, title: siteConfig.title },
+  {
+    href: absoluteUrl(localizedPath('/rss.xml', locale), Astro.site) ?? localizedPath('/rss.xml', locale),
+    title: siteConfig.title,
+  },
 ];
 
 const showLocaleAlternates = includeLocaleAlternates && isI18nEnabled;
-const alternateUrl = (target: string) => new URL(getAlternateUrl(Astro.url.pathname, target), Astro.site).href;
+const alternateUrl = (target: string) => absoluteUrl(getAlternateUrl(Astro.url.pathname, target), Astro.site) ?? '/';
 const hreflangLinks = showLocaleAlternates
   ? localeList.map((loc) => ({ lang: getHtmlLang(loc), href: alternateUrl(loc) }))
   : [];
@@ -63,11 +70,11 @@ const portraitHero =
 
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<link rel="icon" type="image/svg+xml" href="/favicon.ico" />
+<link rel="icon" type="image/svg+xml" href={withBase('/favicon.ico')} />
 <meta name="generator" content={Astro.generator} />
 {heroImages.length > 0 && <link rel="preload" as="image" type="image/avif" media={portraitHero ? wideHeroMedia : undefined} imagesrcset={heroImages.map(({ width, image }) => `${image.src} ${width}w`).join(', ')} imagesizes="100vw" fetchpriority="high" />}
 {portraitHero && <link rel="preload" as="image" type="image/avif" media={portraitHeroMedia} href={portraitHero.src} imagesrcset={portraitHero.srcSet.attribute} fetchpriority="high" />}
-{runtimeHero && <link rel="preload" as="image" type="image/webp" imagesrcset={defaultHeroSrcset} imagesizes="100vw" fetchpriority="high" />}
+{runtimeHero && <link rel="preload" as="image" type="image/webp" imagesrcset={defaultHeroSrcset()} imagesizes="100vw" fetchpriority="high" />}
 <RoundedFonts locale={locale} />
 
 <!-- SEO 元数据由 astro-seo 管理 -->

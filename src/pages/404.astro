@@ -126,12 +126,15 @@ const DEBUG_CAT_STATE = false;
         </div>
       </div>
 
-  <script is:inline define:vars={{ localeCopy, defaultLocale }}>
+  <script is:inline define:vars={{ localeCopy, defaultLocale, basePath: import.meta.env.BASE_URL }}>
     // The single pre-rendered 404.html must serve every locale, so resolve the locale
     // from the requested pathname and swap in the matching copy.
     (function () {
       function localize() {
-        var segment = window.location.pathname.split('/').filter(Boolean)[0];
+        // Strip the deploy base ('/blog-static/') before reading the locale segment.
+        var path = window.location.pathname;
+        if (basePath.length > 1 && path.indexOf(basePath) === 0) path = '/' + path.slice(basePath.length);
+        var segment = path.split('/').filter(Boolean)[0];
         var copy = localeCopy[segment && segment !== defaultLocale ? segment : defaultLocale];
         if (!copy) return;
         document.title = copy.title;

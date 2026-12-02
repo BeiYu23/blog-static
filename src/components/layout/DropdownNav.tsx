@@ -1,7 +1,7 @@
 import Popover from '@components/ui/popover';
 import type { Router } from '@constants/router';
 import { Icon } from '@iconify/react';
-import { cn } from '@lib/utils';
+import { cn, withBase } from '@lib/utils';
 import { memo, useCallback, useMemo } from 'react';
 import { defaultLocale, localizedPath, resolveNavName, stripLocaleFromPath, t } from '@/i18n';
 import { NavMenu, type NavMenuItem } from './NavMenu';
@@ -40,7 +40,8 @@ const DropdownNavComponent = ({
           ? [
               {
                 key: child.path,
-                href: child.localeIndependent ? child.path : localizedPath(child.path, locale),
+                // `localeIndependent` routes skip the locale prefix, not the deploy base.
+                href: child.localeIndependent ? withBase(child.path) : localizedPath(child.path, locale),
                 label: resolveNavName(child.nameKey, child.name, locale),
                 icon: child.icon,
                 current: strippedPath === child.path,
