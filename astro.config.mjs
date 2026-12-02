@@ -63,6 +63,29 @@ const { ANALYZE } = env;
 const isAnalyze = ANALYZE === 'true';
 
 /**
+ * Normalize the site origin used for canonical URLs, sitemap, RSS and robots.txt.
+ *
+ * Always a bare origin plus optional path, with **no trailing slash** (Astro's
+ * `site` convention). Accepts a value typed with or without a scheme so that a
+ * host dashboard asking for a "domain" still works:
+ *
+ * - `https://example.com`      → `https://example.com`
+ * - `https://example.com/`     → `https://example.com`
+ * - `https://example.com/sub/` → `https://example.com/sub`
+ * - `example.com`              → `https://example.com`
+ *
+ * A trailing slash is stripped because `new URL('/', 'https://x.com/sub')` and
+ * `new URL('/', 'https://x.com/sub/')` differ: the former discards `/sub`, which is
+ * exactly the bug that silently drops a project-site prefix from canonical URLs.
+ */
+function normalizeSiteUrl(raw) {
+  const value = (raw ?? '').trim();
+  if (!value) return undefined;
+  const withScheme = /^[a-z][a-z\d+.-]*:\/\//i.test(value) ? value : `https://${value}`;
+  return withScheme.replace(/\/+$/, '');
+}
+
+/**
  * Normalize the deploy base path into `/prefix/` form.
  *
  * `'/'` means "served from the domain root": local dev, a custom domain, or Vercel.
@@ -89,7 +112,32 @@ function normalizeBasePath(raw) {
   return withLeadingSlash.endsWith('/') ? withLeadingSlash : `${withLeadingSlash}/`;
 }
 
-const basePath = normalizeBasePath(env.PUBLIC_BASE_PATH ?? process.env.PUBLIC_BASE_PATH);
+const siteUrl = normalizeSiteUrl(env.SITE_URL ?? process.env.SITE_URL ?? yamlConfig.site.url);
+
+/**
+ * The base path this build is served from.
+ *
+ * Resolution order:
+ * 1. `PUBLIC_BASE_PATH` when set — the explicit override CI uses (`/blog-static/`
+ *    for the GitHub Pages project site, `/` for a root-domain host).
+ * 2. Otherwise, the path segment of the resolved `site` URL — a site configured as
+ *    `https://user.github.io/blog-static` is genuinely served under `/blog-static/`,
+ *    so deriving the base from it keeps links, `canonical` and `sitemap` consistent
+ *    instead of silently publishing URLs at the domain root (a 404 on a project site).
+ * 3. `'/'` when neither yields a prefix — local dev, custom domain, Vercel.
+ */
+function resolveBasePath() {
+  const explicit = env.PUBLIC_BASE_PATH ?? process.env.PUBLIC_BASE_PATH;
+  if (explicit !== undefined && explicit !== '') return normalizeBasePath(explicit);
+  try {
+    const derived = new URL(siteUrl).pathname;
+    return normalizeBasePath(derived);
+  } catch {
+    return '/';
+  }
+}
+
+const basePath = resolveBasePath();
 // Get robots.txt config from YAML
 const robotsConfig = yamlConfig.seo?.robots;
 
@@ -253,9 +301,13 @@ if (contentConfig.enhanceCodeBlock) shikiTransformers.push(collapsibleCodeTransf
 
 // https://astro.build/config
 export default defineConfig({
-  site: yamlConfig.site.url,
-  // Sub-path the site is served from. `/` (default) keeps dev and root-domain deploys unchanged;
-  // GitHub Pages project sites build with PUBLIC_BASE_PATH=/<repo>/ (see .github/workflows/deploy.yml).
+  // `site` drives canonical URLs, sitemap, RSS and robots.txt. It comes from
+  // `config/site.yaml`, but a host that already knows its own origin (EdgeOne, Vercel,
+  // Netlify, a custom domain) can override it with SITE_URL without touching the YAML —
+  // so one codebase can build correctly for several hosts instead of hard-coding one.
+  site: siteUrl,
+  // Sub-path the site is served from, derived from `site` unless PUBLIC_BASE_PATH overrides it
+  // (see resolveBasePath). GitHub Pages project sites end up on `/blog-static/`, root-domain hosts on `/`.
   base: basePath,
   output: 'static',
   compressHTML: true,

@@ -121,22 +121,57 @@ pnpm build
 pnpm preview
 ```
 
-### GitHub Pages（本站实际使用）
+### 部署到不同主机（站点根 / 子路径）
 
-本站以 **GitHub Pages 项目页**形式发布：`https://beiyu23.github.io/blog-static/`，站点跑在 `/blog-static/` 子路径下。
+一个代码库可以同时部署到多种主机，不需要改源码，只靠两个环境变量：
+
+| 变量 | 作用 | 不设时 |
+| --- | --- | --- |
+| `SITE_URL` | 覆盖 `config/site.yaml` 的 `site.url`，决定 canonical、sitemap、RSS、robots.txt 里的绝对地址 | 用 `config/site.yaml` 的值 |
+| `PUBLIC_BASE_PATH` | 决定站内链接的前缀（Astro `base`） | 从 `site` 的路径段自动推导 |
+
+因为 `PUBLIC_BASE_PATH` 不设时会从 `SITE_URL`（或 YAML 的 `site.url`）的路径段推导，
+所以 `https://user.github.io/blog-static` 会自动得到 `/blog-static/` 前缀，不会出现
+「HTML 里写 `/blog-static/x`、canonical 却写域名根」那种不一致。
+
+```bash
+# GitHub Pages 项目页（子路径 /blog-static/）
+MSYS2_ENV_CONV_EXCL=PUBLIC_BASE_PATH PUBLIC_BASE_PATH=/blog-static/ \
+  SITE_URL=https://beiyu23.github.io/blog-static pnpm build
+
+# EdgeOne / Vercel / 自定义域名的独立站点（根路径 /）
+SITE_URL=https://blog.example.com pnpm build
+
+# 完全默认（读 config/site.yaml 的 site.url 并自动推导 base）
+pnpm build
+```
+
+> Windows Git Bash 注意：用 `MSYS2_ENV_CONV_EXCL=PUBLIC_BASE_PATH` 豁免这个变量；
+> `MSYS_NO_PATHCONV=1` 会连 pnpm 自身的 shim 一起豁免，导致 pnpm 启动失败。
+
+### GitHub Pages（本项目默认形态）
+
+本站默认以 **GitHub Pages 项目页**发布：`https://beiyu23.github.io/blog-static/`，站点跑在 `/blog-static/` 子路径下。
 
 - 流水线：`.github/workflows/deploy.yml`，`push` 到 `main` 自动构建并发布（也可在 Actions 页手动触发 `workflow_dispatch`）。
 - **仓库设置必须做一次**：Settings → Pages → Build and deployment → Source 选 **GitHub Actions**。
-- 子路径靠环境变量注入，不是写死在代码里：CI 中 `PUBLIC_BASE_PATH=/blog-static/` → `astro.config.mjs` 的 `base`。
-  所有站内绝对路径必须经 `withBase()` / `import.meta.env.BASE_URL`，否则 Pages 上会 404。
-- 换域名或改成根路径部署（Vercel、自定义域名）时：把 `PUBLIC_BASE_PATH` 设为 `/` 或不设，
-  并同步修改 `config/site.yaml` 的 `site.url`。
+- 所有站内绝对路径必须经 `withBase()` / `import.meta.env.BASE_URL`，否则 Pages 上会 404。
 
-```bash
-# 本地复现 Pages 构建（Windows Git Bash 用 MSYS2_ENV_CONV_EXCL 豁免该变量；
-# 直接用 MSYS_NO_PATHCONV=1 会连 pnpm 自身的 shim 一起豁免，导致 pnpm 启动失败）
-MSYS2_ENV_CONV_EXCL=PUBLIC_BASE_PATH PUBLIC_BASE_PATH=/blog-static/ pnpm build
-```
+### EdgeOne / 其他静态托管
+
+EdgeOne Pages（Makers）等平台给的是独立域名、站点在根路径，构建配置这样填：
+
+| 项 | 值 |
+| --- | --- |
+| 框架预设 | `Astro` |
+| 根目录 | `/` |
+| 输出目录 | `dist` |
+| 安装命令 | `pnpm install --frozen-lockfile` |
+| 构建命令 | `pnpm build` |
+| 环境变量 | `SITE_URL` = 你的站点地址（如 `https://blog.example.com`） |
+
+**不要**在这里设 `PUBLIC_BASE_PATH` —— 根路径部署不需要前缀，设了会把链接全部推到 `/xxx/` 下而 404。
+`NODE_VERSION` 建议显式设成 `22` 或 `24`（`package.json` 要求 `node >= 22.20.0`）。
 
 | 模式 | 部署方式 | 要求 |
 | --- | --- | --- |
