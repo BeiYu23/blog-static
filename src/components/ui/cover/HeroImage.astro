@@ -1,5 +1,6 @@
 ---
 import { getImage } from 'astro:assets';
+import { isExternalImage } from '@lib/lqip';
 import {
   defaultHeroImage,
   portraitHeroMedia,
@@ -12,10 +13,25 @@ import type { HTMLAttributes } from 'astro/types';
 
 interface Props extends HTMLAttributes<'img'> {
   alt: string;
+  /** Site-absolute path under `public/`, or a remote URL. Defaults to the bundled banner. */
+  src?: string;
+  /**
+   * Landing artwork, used instead of `src` on narrow portrait screens. When absent the
+   * landscape banner is centre-cropped, which is what the band banner always did.
+   */
+  srcPortrait?: string;
 }
 
-const { alt, ...attributes } = Astro.props;
-const hero = await resolveResponsiveImage(defaultHeroImage);
+const { alt, src = defaultHeroImage, srcPortrait, ...attributes } = Astro.props;
+
+/**
+ * The responsive pipeline only knows about images in the local asset graph, so a remote
+ * URL and a dedicated portrait file both go through the plain `<img>` path: a remote one
+ * cannot be processed at all, and the portrait one needs its own `<source>` set that the
+ * landscape `<picture>` cannot express (a `<source media>` cannot point at another file).
+ */
+const remote = isExternalImage(src);
+const hero = remote ? undefined : await resolveResponsiveImage(src);
 const images = hero
   ? await Promise.all([
       getImage({
@@ -42,13 +58,49 @@ const images = hero
       getImage({ src: hero.src, ...portraitHeroTransform, format: 'webp', quality: responsiveImageQuality }),
     ])
   : undefined;
+
+// A dedicated portrait file: same treatment as the landscape one, but sized for a phone.
+const portraitRemote = srcPortrait ? isExternalImage(srcPortrait) : false;
+const portrait = srcPortrait && !portraitRemote ? await resolveResponsiveImage(srcPortrait, 1200) : undefined;
+const portraitImages = portrait
+  ? await Promise.all([
+      getImage({
+        ...attributes,
+        src: portrait.src,
+        alt,
+        width: portrait.width,
+        height: undefined,
+        widths: portrait.widths,
+        format: 'avif',
+        quality: responsiveImageQuality,
+      }),
+      getImage({
+        ...attributes,
+        src: portrait.src,
+        alt,
+        width: portrait.width,
+        height: undefined,
+        widths: portrait.widths,
+        format: 'webp',
+        quality: responsiveImageQuality,
+      }),
+    ])
+  : undefined;
 ---
 
-{images ? (
+{images && portraitImages ? (
+  <picture class="contents">
+    <!-- Dedicated portrait art wins on phones; the landscape set covers everything wider. -->
+    <source media={portraitHeroMedia} srcset={portraitImages[0].srcSet.attribute} type="image/avif" />
+    <source media={portraitHeroMedia} srcset={portraitImages[1].srcSet.attribute} type="image/webp" />
+    <source srcset={images[0].srcSet.attribute} sizes={attributes.sizes} type="image/avif" />
+    <img src={images[1].src} srcset={images[1].srcSet.attribute} {...images[1].attributes} />
+  </picture>
+) : images ? (
   <picture class="contents">
     <source media={portraitHeroMedia} srcset={images[2].srcSet.attribute} type="image/avif" />
     <source media={portraitHeroMedia} srcset={images[3].srcSet.attribute} type="image/webp" />
     <source srcset={images[0].srcSet.attribute} sizes={attributes.sizes} type="image/avif" />
     <img src={images[1].src} srcset={images[1].srcSet.attribute} {...images[1].attributes} />
   </picture>
-) : <img {...attributes} src={withBase(defaultHeroImage)} alt={alt} />}
+) : <img {...attributes} src={withBase(src)} alt={alt} />}

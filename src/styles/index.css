@@ -32,6 +32,8 @@
 @import "./components/tag-cloud.css";
 @import "./components/bangumi.css";
 @import "./components/post.css";
+@import "./components/home-showcase.css";
+@import "./components/friends.css";
 @import "./components/colophon.css";
 @import "./components/toc.css";
 @import "./components/pagefind.css";

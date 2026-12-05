@@ -35,6 +35,16 @@
     color: hsl(var(--foreground));
   }
 
+  /*
+    Full-screen hero: the pinned photo is the page background, so the app frame must not paint
+    over it. `html` and `body` both carry the footer-darkening gradient above; left in place it
+    showed through as a grey wash over the bottom of the artwork.
+  */
+  html[data-hero-page],
+  html[data-hero-page] body {
+    background: none;
+  }
+
   h1,
   h2,
   h3,

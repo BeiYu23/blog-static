@@ -1,5 +1,6 @@
 ---
 import { MAX_WIDTH } from '@constants/layout';
+import { heroConfig } from '@constants/site-config';
 import { cn } from '@lib/utils';
 import type { BlogPost } from 'types/blog';
 import Footer from '@/components/layout/Footer.astro';
@@ -10,25 +11,50 @@ interface Props {
   post?: BlogPost;
   /** Moments and other utility pages do not need article-only related/random content. */
   showPostFooter?: boolean;
+  /**
+   * The cover is pinned behind the page and the content scrolls over it.
+   * Defaults to `hero.fullScreen`; a page that wants the plain band banner passes `false`.
+   */
+  fullScreen?: boolean;
 }
 
-const { className, post, showPostFooter = true } = Astro.props;
+const { className, post, showPostFooter = true, fullScreen: fullScreenProp } = Astro.props;
+const fullScreen = fullScreenProp ?? heroConfig.fullScreen;
 ---
 
 <div class="flex flex-col">
   <slot name="cover" />
+  {/*
+    The pinned cover is out of flow (`position: fixed`), so the sheet begins one screen down
+    and scrolls above it. It carries no surface of its own in full-screen mode: the artwork
+    stays visible behind the whole page, and only the individual cards are opaque, so the
+    photo reads as this page's background rather than as a header image.
+  */}
   <div
-    class={cn(
-      'two-column-content mx-auto md:mx-0 flex w-full items-start justify-center md:w-full',
-      MAX_WIDTH.content,
-      className,
-    )}
+    class:list={[fullScreen && 'cover-sheet relative z-10 mt-[100svh] w-full']}
   >
-    <slot name="sider" />
-    <div class="flex min-w-0 grow flex-col gap-8 md:w-full">
-      <slot />
-      {showPostFooter && <PostFooter post={post} />}
-      <Footer />
+    {/*
+      A full-width band above both columns. It uses the same width container as the columns but sits
+      outside the flex row, so it spans across the sider and the article instead of being confined to
+      the article column. No extra padding: the band's own blocks define their inner gutters, and any
+      inset here would misalign the band's edges from the two columns below it.
+    */}
+    <div class={cn('mx-auto w-full', MAX_WIDTH.content)}>
+      <slot name="band" />
+    </div>
+    <div
+      class={cn(
+        'two-column-content mx-auto md:mx-0 flex w-full items-start justify-center md:w-full',
+        MAX_WIDTH.content,
+        className,
+      )}
+    >
+      <slot name="sider" />
+      <div class="flex min-w-0 grow flex-col gap-8 md:w-full">
+        <slot />
+        {showPostFooter && <PostFooter post={post} />}
+        <Footer />
+      </div>
     </div>
   </div>
 </div>
@@ -39,5 +65,14 @@ const { className, post, showPostFooter = true } = Astro.props;
     .two-column-content:global(:has(> .page-home-sider)) {
       min-height: 100vh;
     }
+  }
+
+  /*
+    No veil of its own: the page keeps the pinned photo all the way down, and the blocks at the
+    bottom (related posts, footer) carry their own surfaces. A gradient here tinted the artwork
+    grey toward the end of the page.
+  */
+  .cover-sheet {
+    background: none;
   }
 </style>

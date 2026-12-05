@@ -1,7 +1,7 @@
 ---
 import ColophonMeta from '@components/post/colophon/ColophonMeta.astro';
 import { Routes } from '@constants/router';
-import { createArticleStatsConfig, motionConfig, siteConfig } from '@constants/site-config';
+import { createArticleStatsConfig, heroConfig, motionConfig, siteConfig } from '@constants/site-config';
 import { colophonItemsAt } from '@lib/content/colophon';
 import { getPostSlug } from '@lib/content/locale';
 import { getPostColophon } from '@lib/content/post-colophon';
@@ -9,7 +9,7 @@ import { getPostReadingTime } from '@lib/content/posts';
 import { displayDate } from '@lib/date';
 import { getLqipStyle } from '@lib/lqip';
 import { postTitleMorphName } from '@lib/morph-transitions';
-import { defaultHeroImage, defaultHeroSrcset } from '@lib/responsive-image';
+import { defaultHeroSrcset } from '@lib/responsive-image';
 import { routeBuilder } from '@lib/route';
 import { withBase } from '@lib/utils';
 import { Icon } from 'astro-icon/components';
@@ -26,9 +26,18 @@ export interface CoverProps {
   title?: string;
   /** Utility pages can opt into a shorter cover with a neutral loading surface. */
   compact?: boolean;
+  /**
+   * Pin the artwork to the viewport and let the page scroll over it (`hero.fullScreen`
+   * in `config/site.yaml`). Overrides `compact`: a full-screen opening has no band edge.
+   */
+  fullScreen?: boolean;
 }
 
-const { data, title, compact = false } = Astro.props as CoverProps;
+const { data, title, compact: compactProp = false, fullScreen: fullScreenProp } = Astro.props as CoverProps;
+
+// The site-level switch is the default; a page may pass `fullScreen` explicitly to override it.
+const fullScreen = fullScreenProp ?? heroConfig.fullScreen;
+const compact = fullScreen ? false : compactProp;
 
 const { date, updated, title: dataTitle, draft } = data?.data ?? {};
 
@@ -36,7 +45,7 @@ const readState = data ? getPostReadingTime(data) : null;
 const isDraft = import.meta.env.DEV && draft === true;
 
 // 获取横幅图片的 LQIP 样式
-const bannerLqipStyle = compact ? undefined : getLqipStyle('/img/site_header_1920.webp');
+const bannerLqipStyle = compact ? undefined : getLqipStyle(heroConfig.image);
 
 const locale = getLocaleFromUrl(Astro.url.pathname);
 
@@ -48,13 +57,27 @@ const titleMorph = data ? postTitleMorphName(getPostSlug(data)) : undefined;
 const copyLinkLabel = t(locale, 'cover.copyLink');
 const copiedLabel = t(locale, 'common.copied');
 const copyFailedLabel = t(locale, 'common.copyFailed');
+
+// `1` is the theme's own shade; anything lower weakens it (see `.cover-scrim` in cover.css).
+const scrimStyle = heroConfig.scrim === 1 ? undefined : `--scrim-strength: ${heroConfig.scrim}`;
 ---
 
 <div
   class:list={[
-    'cover-hero relative z-0 flex overflow-hidden',
-    compact ? 'h-[42svh] min-h-72 max-h-120 tablet:h-[36svh] tablet:min-h-64' : 'h-[60svh] max-h-200',
+    'cover-hero z-0 flex overflow-hidden',
+    fullScreen
+      ? // Pinned to the viewport, out of flow: the content sheet below scrolls over it.
+        // (Not `relative` + `fixed`: both are position utilities, and the one that lands later
+        // in the stylesheet would win, leaving the cover in flow AND adding its margin.)
+        'cover-hero-full fixed inset-x-0 top-0 h-[100svh] w-full'
+      : 'relative',
+    fullScreen
+      ? undefined
+      : compact
+        ? 'h-[42svh] min-h-72 max-h-120 tablet:h-[36svh] tablet:min-h-64'
+        : 'h-[60svh] max-h-200',
   ]}
+  style={scrimStyle}
 >
   <div class="cover-scrim absolute inset-0 h-full"></div>
   {motionConfig.heroPetals && <SakuraPetals />}
@@ -147,21 +170,27 @@ const copyFailedLabel = t(locale, 'common.copyFailed');
     }
   </div>
   <div
-    class:list={['relative -z-10 h-full min-h-60 w-full', compact && 'bg-card']}
+    class:list={[
+      'relative -z-10 h-full min-h-60 w-full',
+      fullScreen && 'cover-hero-art absolute inset-0 min-h-0',
+      compact && 'bg-card',
+    ]}
     transition:persist={Astro.isPrerendered ? 'page-cover-banner' : 'page-cover-banner-runtime'}
     id="banner-box"
     style={bannerLqipStyle}
   >
     {Astro.isPrerendered ? <HeroImage
       alt=""
+      src={heroConfig.image}
+      srcPortrait={heroConfig.imagePortrait}
       class="h-full w-full object-cover"
       sizes="100vw"
       loading="eager"
       fetchpriority="high"
       decoding="async"
-    /> : <img src={withBase(defaultHeroImage)} srcset={defaultHeroSrcset()} alt="" class="h-full w-full object-cover" width="1928" height="1080" sizes="100vw" loading="eager" fetchpriority="high" decoding="async" />}
+    /> : <img src={withBase(heroConfig.image)} srcset={defaultHeroSrcset()} alt="" class="h-full w-full object-cover" width="1928" height="1080" sizes="100vw" loading="eager" fetchpriority="high" decoding="async" />}
   </div>
-  <WaveSvg />
+  {!fullScreen && <WaveSvg />}
 </div>
 
 <script>
@@ -214,7 +243,37 @@ const copyFailedLabel = t(locale, 'common.copyFailed');
     });
   }
 
+  /**
+   * A pinned cover keeps its title in the viewport forever, so the title would end up drawn on
+   * top of the content that scrolls over the photo. Mark the cover once the first screen has
+   * mostly scrolled past and let CSS fade the copy out. The scroll-linked animation in cover.css
+   * covers browsers that support `animation-timeline`; this covers the rest, and both use the
+   * same state.
+   */
+  function trackFullScreenScroll() {
+    const cover = document.querySelector<HTMLElement>('.cover-hero-full');
+    if (!cover) return;
+
+    let queued = false;
+    const update = () => {
+      queued = false;
+      // Fade over the last quarter of the first screen so the title is gone before the sheet arrives.
+      cover.classList.toggle('is-past', window.scrollY > window.innerHeight * 0.55);
+    };
+    const onScroll = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    document.addEventListener('astro:before-swap', () => window.removeEventListener('scroll', onScroll), { once: true });
+  }
+
   settleBanner();
   installCoverCopyButtons();
+  trackFullScreenScroll();
   document.addEventListener('astro:page-load', installCoverCopyButtons);
+  document.addEventListener('astro:page-load', trackFullScreenScroll);
 </script>

@@ -115,18 +115,31 @@ function normalizeBasePath(raw) {
 const siteUrl = normalizeSiteUrl(env.SITE_URL ?? process.env.SITE_URL ?? yamlConfig.site.url);
 
 /**
+ * `astro dev` never uses a base prefix.
+ *
+ * A sub-path only exists because a *host* puts the site there (GitHub Pages project sites).
+ * Locally there is no host, so mirroring the deployed prefix would mean `pnpm dev` serves
+ * 404s at `http://localhost:4321/` and every link points at `/blog-static/…` — a URL that
+ * only works after a build. Dev therefore always runs at the domain root; the prefix is a
+ * build-time concern only.
+ */
+const isDev = process.argv.includes('dev');
+
+/**
  * The base path this build is served from.
  *
  * Resolution order:
- * 1. `PUBLIC_BASE_PATH` when set — the explicit override CI uses (`/blog-static/`
+ * 1. `astro dev` → always `/` (see {@link isDev}).
+ * 2. `PUBLIC_BASE_PATH` when set — the explicit override CI uses (`/blog-static/`
  *    for the GitHub Pages project site, `/` for a root-domain host).
- * 2. Otherwise, the path segment of the resolved `site` URL — a site configured as
+ * 3. Otherwise, the path segment of the resolved `site` URL — a site configured as
  *    `https://user.github.io/blog-static` is genuinely served under `/blog-static/`,
  *    so deriving the base from it keeps links, `canonical` and `sitemap` consistent
  *    instead of silently publishing URLs at the domain root (a 404 on a project site).
- * 3. `'/'` when neither yields a prefix — local dev, custom domain, Vercel.
+ * 4. `'/'` when neither yields a prefix — a custom domain or any root-domain host.
  */
 function resolveBasePath() {
+  if (isDev) return '/';
   const explicit = env.PUBLIC_BASE_PATH ?? process.env.PUBLIC_BASE_PATH;
   if (explicit !== undefined && explicit !== '') return normalizeBasePath(explicit);
   try {

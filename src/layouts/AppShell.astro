@@ -23,6 +23,7 @@ import SearchPortal from '@components/layout/SearchPortal.astro';
 import ArticleViewers from '@components/markdown/ArticleViewers';
 import SettingsPanel from '@components/settings/SettingsPanel';
 import { Toaster } from '@components/ui/sonner';
+import ViewCounter from '@components/views/ViewCounter.astro';
 import { bgmConfig } from '@constants/site-config';
 
 const { post, siderType, isPostPage, articleTools = true } = Astro.props;
@@ -48,6 +49,8 @@ const { post, siderType, isPostPage, articleTools = true } = Astro.props;
   <Toaster client:idle />
   <AnnouncementProvider />
   <CodePenEmbed />
+  {/* Mounts the third-party view counter once per page; it fills every [data-view-count] node. */}
+  <ViewCounter />
 </div>
 
 <script>

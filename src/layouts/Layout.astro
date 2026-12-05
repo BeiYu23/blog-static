@@ -21,7 +21,7 @@ interface Props extends PageMetaProps {
 import { ClientRouter } from 'astro:transitions';
 import UmamiAnalytics from '@components/analytics/UmamiAnalytics.astro';
 import { pageTransition } from '@constants/anim/page-transition';
-import { seoConfig } from '@constants/site-config';
+import { heroConfig, seoConfig } from '@constants/site-config';
 import LoadingIndicator from 'astro-loading-indicator/component';
 import { Tooltips } from 'astro-tooltips';
 import { getHtmlLang, getLocaleFromUrl, stripLocaleFromPath } from '@/i18n';
@@ -48,7 +48,12 @@ const isPostPage = stripLocaleFromPath(Astro.url.pathname).startsWith('/post/');
 ---
 
 <!doctype html>
-<html transition:name="root" transition:animate={pageTransition} lang={getHtmlLang(locale)}>
+<html
+  transition:name="root"
+  transition:animate={pageTransition}
+  lang={getHtmlLang(locale)}
+  data-hero-page={heroConfig.fullScreen ? '' : undefined}
+>
   <head>
     <HeadMeta meta={meta} />
 
@@ -62,7 +67,7 @@ const isPostPage = stripLocaleFromPath(Astro.url.pathname).startsWith('/post/');
     <!-- 子页面可通过 slot="head" 注入额外的 head 内容（如 JSON-LD） -->
     <slot name="head" />
   </head>
-  <body>
+  <body data-hero-full-screen={heroConfig.fullScreen ? '' : undefined}>
     <AppShell articleTools={articleTools} post={post} siderType={siderType} isPostPage={isPostPage}>
       <slot />
     </AppShell>
