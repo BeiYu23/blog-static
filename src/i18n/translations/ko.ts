@@ -342,6 +342,7 @@ export const uiStrings = {
   'encrypted.placeholder': '내용을 보려면 비밀번호를 입력해 주세요',
   'encrypted.submit': '잠금 해제',
   'encrypted.incorrect': '비밀번호가 틀렸어요',
+  'encrypted.unsupported': '이 글은 현재 페이지가 지원하지 않는 암호화 방식을 사용합니다',
 
   // ── Encrypted Post ─────────────────────────────────────────
   'encrypted.post.title': '이 게시물은 암호화됐어요',

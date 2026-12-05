@@ -68,6 +68,19 @@ const blogCollection = defineCollection({
     // Shoka features per-post toggle
     math: z.boolean().optional(),
     quiz: z.boolean().optional(),
+    /*
+      Whole-post encryption.
+
+      `keyRef` names a key held in the environment (`.env.local`, git-ignored) — the key itself must
+      never be written here, because frontmatter is committed. `encrypted: true` without a `keyRef`
+      uses the default key.
+
+      `password` is the legacy form: a literal key in frontmatter. Still accepted so existing posts
+      keep building, but it is the one shape that puts a secret in git, so new posts should not use it.
+    */
+    keyRef: z.string().optional(),
+    encrypted: z.boolean().optional(),
+    /** @deprecated Use `keyRef` with the key in `.env.local` instead. */
     password: z.string().optional(),
     /** Keywords for SEO */
     keywords: z.array(z.string()).optional(),

@@ -120,7 +120,16 @@ export const uiStrings = {
   'search.dialogOpen': '打开',
 
   // ── Friends ─────────────────────────────────────────────────
-  'friends.title': '友情链接',
+  'friends.title': '友人帐',
+  'friends.mySite': '我的站点',
+  'friends.yourSite': '你的站点',
+  'friends.mySiteNote': '把这六行加到你的友链配置里。',
+  'friends.yourSiteNote': '填好之后复制下面这段发给我，我会尽快加上。',
+  'friends.copyMine': '复制我的信息',
+  'friends.copyYours': '复制我的配置',
+  'friends.copied': '已复制',
+  'friends.mailMe': '发邮件给我',
+  'friends.mailSubject': '申请友链',
   'friends.countUnit': '位朋友',
   'friends.emptyTitle': '还没有友链',
   'friends.emptyDesc': '欢迎留下你的小站，成为第一位朋友。',
@@ -340,6 +349,7 @@ export const uiStrings = {
   'encrypted.placeholder': '请输入密码查看内容',
   'encrypted.submit': '解锁',
   'encrypted.incorrect': '密码错误',
+  'encrypted.unsupported': '此文章使用了当前页面不支持的加密方式',
 
   // ── Encrypted Post ─────────────────────────────────────────
   'encrypted.post.title': '此文章已加密',
@@ -381,6 +391,17 @@ export const uiStrings = {
   'homeInfo.greetingAfternoon': '下午好呀',
   'homeInfo.greetingEvening': '晚上好呀',
   'homeInfo.greetingNight': '夜深了，早点休息',
+  'homeInfo.siderTitle': '个人主页',
+  'homeInfo.quoteFallback': '正在挑一句话…',
+  'homeInfo.calendar': '更新日历',
+  'homeInfo.calendarHint': '有标记的日子有更新',
+  'homeInfo.siteViews': '全站访问',
+  'homeInfo.daysRunning': '运行天数',
+  'homeInfo.totalWords': '总字数',
+  'homeInfo.visits': '你的访问',
+  'homeInfo.visitsHint': '仅计数于本机浏览器',
+  'homeInfo.unitDay': '天',
+  'homeInfo.unitTime': '次',
 
   // ── Drawer ──────────────────────────────────────────────────
   'drawer.navMenu': '导航菜单',

@@ -1,14 +1,18 @@
 /**
- * EncryptedPost - Full-page post encryption UI.
+ * EncryptedPost — the lock screen for a whole-post encrypted article.
  *
- * Unlike EncryptedBlock (which renders decrypted HTML via dangerouslySetInnerHTML),
- * this component injects decrypted HTML directly into the DOM and dispatches
- * 'content:decrypted' to trigger ContentEnhancer re-scan, TOC rebuild, etc.
+ * The container's attributes carry everything a decryption needs (algorithm, iterations, salt, IV), so
+ * this component does not hard-code them: an article encrypted last year still opens after the
+ * defaults change.
+ *
+ * An unsupported algorithm is reported as such rather than as a wrong password — telling a reader
+ * "wrong key" when the real problem is "your browser is talking to a client that cannot do this" sends
+ * them off changing the one thing that was correct.
  */
 import { useRetimer } from '@hooks/useRetimer';
 import { useTranslation } from '@hooks/useTranslation';
 import { Icon } from '@iconify/react';
-import { decryptContent } from '@lib/crypto/decrypt';
+import { decryptWith, readParams } from '@lib/crypto/decrypt';
 import { cn } from '@lib/utils';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -17,7 +21,7 @@ interface EncryptedPostProps {
   sanitizeHtml?: (html: string) => string;
 }
 
-type DecryptState = 'locked' | 'decrypting' | 'unlocked' | 'error';
+type DecryptState = 'locked' | 'decrypting' | 'unlocked' | 'error' | 'unsupported';
 
 export function EncryptedPost({ element, sanitizeHtml }: EncryptedPostProps) {
   const [state, setState] = useState<DecryptState>('locked');
@@ -30,14 +34,19 @@ export function EncryptedPost({ element, sanitizeHtml }: EncryptedPostProps) {
     const password = inputRef.current?.value;
     if (!password) return;
 
-    const { cipher, iv, salt } = element.dataset;
-    if (!cipher || !iv || !salt) return;
+    const params = readParams(element.dataset);
+    if (!params) return;
 
     setState('decrypting');
-    const result = await decryptContent(cipher, iv, salt, password);
+    const result = await decryptWith(password, params);
 
-    if (result !== null) {
-      decryptedRef.current = sanitizeHtml ? sanitizeHtml(result) : result;
+    if (result.unsupported) {
+      setState('unsupported');
+      return;
+    }
+
+    if (result.html !== null) {
+      decryptedRef.current = sanitizeHtml ? sanitizeHtml(result.html) : result.html;
       setState('unlocked');
     } else {
       setState('error');
@@ -52,30 +61,42 @@ export function EncryptedPost({ element, sanitizeHtml }: EncryptedPostProps) {
     [handleDecrypt],
   );
 
-  // Inject decrypted HTML after portal unmounts (component returns null when unlocked)
+  // Inject the decrypted HTML once the portal unmounts (this component returns null when unlocked).
   useEffect(() => {
     if (state !== 'unlocked' || decryptedRef.current === null) return;
 
     element.innerHTML = decryptedRef.current;
     decryptedRef.current = null;
     element.classList.remove('encrypted-post');
-    element.removeAttribute('data-cipher');
-    element.removeAttribute('data-iv');
-    element.removeAttribute('data-salt');
+    for (const attribute of ['data-alg', 'data-iter', 'data-cipher', 'data-iv', 'data-salt']) {
+      element.removeAttribute(attribute);
+    }
     element.removeAttribute('data-react-enhanced');
 
     requestAnimationFrame(() => {
       const container = document.querySelector('.custom-content');
       if (container) container.removeAttribute('data-enhanced');
+      // Tell the enhancer to re-scan: the injected HTML has code blocks, math and headings of its own.
       document.dispatchEvent(new CustomEvent('content:decrypted'));
     });
   }, [state, element]);
 
-  if (!element.dataset.cipher || !element.dataset.iv || !element.dataset.salt) {
+  const params = readParams(element.dataset);
+  if (!params) {
     return <div className="encrypted-post-error">Error: Missing encryption data</div>;
   }
 
   if (state === 'unlocked') return null;
+
+  if (state === 'unsupported') {
+    return (
+      <div className="encrypted-post-locked">
+        <Icon icon="ri:error-warning-fill" className="encrypted-post-icon encrypted-post-icon-error" />
+        <p className="encrypted-post-title">{t('encrypted.unsupported')}</p>
+        <p className="encrypted-post-subtitle">{params.alg}</p>
+      </div>
+    );
+  }
 
   return (
     <div className="encrypted-post-locked">

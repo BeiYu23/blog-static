@@ -25,7 +25,14 @@ export interface BlogSchema {
   math?: boolean;
   /** Enable quiz interaction for this post */
   quiz?: boolean;
-  /** Password for encrypting the entire post content */
+  /**
+   * Name of the key used to encrypt this post's body. The key itself lives in the environment
+   * (`.env.local`, git-ignored) under `BLOGIFY_KEY_<REF>`; it is never written to frontmatter.
+   */
+  keyRef?: string;
+  /** Encrypt the whole body using the key named by `keyRef` (or the default key). */
+  encrypted?: boolean;
+  /** @deprecated Put the key in `.env.local` and use `keyRef` — this form commits the secret. */
   password?: string;
   /** Keywords for SEO */
   keywords?: string[];

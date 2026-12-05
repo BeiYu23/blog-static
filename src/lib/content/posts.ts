@@ -6,6 +6,7 @@ import { type CollectionEntry, getCollection } from 'astro:content';
 import summaries from '@assets/summaries.json';
 import { siteConfig } from '@lib/config/site';
 import type { FeaturedSeriesItem } from '@lib/config/types';
+import { hasKeyRef } from '@lib/crypto/keys';
 import readingTime from 'reading-time';
 import type { BlogPost } from 'types/blog';
 import { t } from '@/i18n';
@@ -50,7 +51,9 @@ for (const key of Object.keys(summaries as SummariesData)) {
  */
 export function getPostDescription(post: BlogPost, locale: string = defaultLocale, maxLength: number = 150): string {
   if (post.data.description) return post.data.description;
-  if (post.data.password) return t(locale, 'encrypted.post.description');
+  // An encrypted body must never be excerpted: for a keyRef post the body is ciphertext, and for a
+  // legacy password post the excerpt would also reveal the key.
+  if (hasKeyRef(post.data)) return t(locale, 'encrypted.post.description');
   return extractTextFromMarkdown(post.body ?? '', maxLength);
 }
 

@@ -342,6 +342,7 @@ export const uiStrings: UIStrings = {
   'encrypted.placeholder': 'Enter password to unlock',
   'encrypted.submit': 'Unlock',
   'encrypted.incorrect': 'Wrong password',
+  'encrypted.unsupported': 'This post uses an encryption method this page cannot open',
 
   // ── Encrypted Post ─────────────────────────────────────────
   'encrypted.post.title': 'This post is encrypted',

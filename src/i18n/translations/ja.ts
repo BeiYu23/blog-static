@@ -344,6 +344,7 @@ export const uiStrings: UIStrings = {
   'encrypted.placeholder': 'パスワードを入力で解除',
   'encrypted.submit': '解除',
   'encrypted.incorrect': 'パスワードが間違っています',
+  'encrypted.unsupported': 'この記事は現在のページが対応していない暗号方式を使用しています',
 
   // ── 暗号化された投稿 ─────────────────────────────────────────
   'encrypted.post.title': 'この記事は暗号化されています',
