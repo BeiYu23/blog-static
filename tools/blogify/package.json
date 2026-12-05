@@ -1,0 +1,176 @@
+{
+  "name": "blogify",
+  "displayName": "Blogify — Markdown 转博客",
+  "description": "右键一篇 Markdown，让 AI 补 frontmatter、归类、打 tag，正文原样保留。接口可自定义。",
+  "version": "0.2.0",
+  "publisher": "beiyu",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other",
+    "Machine Learning"
+  ],
+  "keywords": [
+    "markdown",
+    "blog",
+    "astro",
+    "frontmatter",
+    "ai",
+    "llm",
+    "deepseek",
+    "openai",
+    "ollama",
+    "note-taking"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "commands": [
+      {
+        "command": "blogify.generate",
+        "title": "Blogify: 生成博客文章",
+        "category": "Blogify"
+      },
+      {
+        "command": "blogify.selfCheck",
+        "title": "Blogify: 自检（不调用 API）",
+        "category": "Blogify"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "blogify.generate",
+          "when": "resourceExtname == .md || resourceExtname == .mdx",
+          "group": "navigation@90"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "blogify.generate",
+          "when": "editorLangId == markdown",
+          "group": "navigation@90"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "blogify.generate",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "blogify.selfCheck"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Blogify",
+      "properties": {
+        "blogify.outputDir": {
+          "type": "string",
+          "default": "src/content/blog",
+          "description": "博客文章根目录（相对工作区）。文件不在这个目录里时，生成结果会按分类放到这里。"
+        },
+        "blogify.provider.kind": {
+          "type": "string",
+          "enum": [
+            "openai",
+            "anthropic",
+            "custom"
+          ],
+          "enumDescriptions": [
+            "OpenAI 兼容接口：OpenAI、DeepSeek、Moonshot、Ollama、LM Studio、one-api 等",
+            "Anthropic Claude 官方 /v1/messages",
+            "完全自定义：自己写请求体和取回路径"
+          ],
+          "default": "openai",
+          "description": "接口类型。"
+        },
+        "blogify.provider.baseUrl": {
+          "type": "string",
+          "default": "https://api.openai.com/v1",
+          "description": "接口地址（不含 /chat/completions）。openai 类型填到 /v1 为止；anthropic 填到域名；custom 填完整 URL。",
+          "examples": [
+            "https://api.openai.com/v1",
+            "https://api.deepseek.com/v1",
+            "https://api.moonshot.cn/v1",
+            "http://127.0.0.1:11434/v1",
+            "https://api.anthropic.com"
+          ]
+        },
+        "blogify.provider.model": {
+          "type": "string",
+          "default": "gpt-4o-mini",
+          "description": "模型名，原样传给接口。",
+          "examples": [
+            "gpt-4o-mini",
+            "deepseek-chat",
+            "claude-sonnet-4-5",
+            "qwen2.5:14b"
+          ]
+        },
+        "blogify.provider.apiKey": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "API Key。**会以明文保存在设置里**，个人机器上可用；公用电脑建议改用环境变量，见 README。",
+          "examples": [
+            "${env:BLOGIFY_API_KEY}"
+          ]
+        },
+        "blogify.provider.temperature": {
+          "type": "number",
+          "default": 0.3,
+          "minimum": 0,
+          "maximum": 2,
+          "description": "采样温度。整理格式用低温度（0.2–0.4）更稳。"
+        },
+        "blogify.provider.timeoutMs": {
+          "type": "number",
+          "default": 120000,
+          "description": "请求超时（毫秒）。"
+        },
+        "blogify.provider.bodyTemplate": {
+          "type": "string",
+          "default": "{\"model\":\"your-model\",\"messages\":[{\"role\":\"system\",\"content\":\"{{system}}\"},{\"role\":\"user\",\"content\":\"{{user}}\"}]}",
+          "description": "（仅 custom）请求体模板。{{system}} 与 {{user}} 会被替换成 JSON 转义后的字符串。",
+          "editPresentation": "multilineText"
+        },
+        "blogify.provider.replyPath": {
+          "type": "string",
+          "default": "choices.0.message.content",
+          "description": "（仅 custom）从返回 JSON 里取正文的点路径，数组下标用数字，例如 choices.0.message.content。"
+        },
+        "blogify.provider.headers": {
+          "type": "object",
+          "default": {},
+          "description": "（仅 custom）额外请求头。鉴权不是 Bearer 时用得上，例如 {\"api-key\":\"xxx\"}。"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "package": "vsce package",
+    "test": "node test/e2e.js"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.7.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/BeiYu23/blog-static.git",
+    "directory": "tools/blogify"
+  },
+  "bugs": {
+    "url": "https://github.com/BeiYu23/blog-static/issues"
+  },
+  "homepage": "https://github.com/BeiYu23/blog-static/tree/main/tools/blogify#readme",
+  "galleryBanner": {
+    "color": "#F7D9E3",
+    "theme": "light"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  // F5 → opens a second VS Code window with the extension loaded and a debugger attached.
+  // Breakpoints in src/*.ts work directly because the maps are emitted beside the JS.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "运行插件（打开博客仓库）",
+      "type": "extensionHost",
+      "request": "launch",
+      "args": [
+        "--extensionDevelopmentPath=${workspaceFolder}",
+        // Open the blog itself, so blogify.outputDir / config/site.yaml resolve.
+        "${workspaceFolder}/../.."
+      ],
+      "outFiles": ["${workspaceFolder}/out/**/*.js"],
+      "preLaunchTask": "npm: compile",
+      "sourceMaps": true,
+      "resolveSourceMapLocations": ["${workspaceFolder}/**", "!**/node_modules/**"]
+    },
+    {
+      "name": "运行插件（空窗口，手动打开）",
+      "type": "extensionHost",
+      "request": "launch",
+      "args": ["--extensionDevelopmentPath=${workspaceFolder}"],
+      "outFiles": ["${workspaceFolder}/out/**/*.js"],
+      "preLaunchTask": "npm: compile",
+      "sourceMaps": true
+    },
+    {
+      "name": "附加到已打开的扩展宿主",
+      "type": "node",
+      "request": "attach",
+      "port": 9229,
+      "restart": true,
+      "outFiles": ["${workspaceFolder}/out/**/*.js"]
+    }
+  ]
+}

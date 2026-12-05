@@ -1,0 +1,21 @@
+# Ship the compiled extension only.
+#
+# `out/` is git-ignored (it is build output), so vsce would happily leave it out of the package and
+# produce an extension whose `main` does not exist. Excluding everything else and re-including `out/`
+# at the end is the reliable way to say "build output is the payload here".
+.vscode/**
+src/**
+test/**
+node_modules/**
+tsconfig.json
+*.map
+.gitignore
+pnpm-lock.yaml
+README.md
+
+# …then put back what the extension actually runs.
+!out/**
+!out/**/*.js
+!package.json
+!README.md
+!LICENSE
