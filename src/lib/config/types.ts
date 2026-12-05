@@ -35,11 +35,32 @@ export interface SiteBasicConfig {
 // Featured Content
 // =============================================================================
 
+/**
+ * How a category card picks its cover. Three explicit modes, chosen per category — not a fallback
+ * chain, so what you write is what happens.
+ *
+ * - `fixed`   use `image` exactly. The only mode that needs `image`.
+ * - `post`    use the newest post's own cover in this category.
+ * - `random`  draw from `randomCoverPool`, stable per category.
+ */
+export type CategoryCoverMode = 'fixed' | 'post' | 'random';
+
 export interface FeaturedCategory {
   link: string;
-  image: string;
+  /** Card title. Falls back to the category's own name. */
   label?: string;
+  /** Card description. */
   description?: string;
+  /**
+   * Which cover to show. Defaults to `post` — a category card should show that category's content
+   * unless the author says otherwise.
+   */
+  cover?: CategoryCoverMode;
+  /**
+   * The image to use when `cover: fixed`. Ignored by the other modes, so a stale path cannot leak
+   * into a card that asked for something else.
+   */
+  image?: string;
 }
 
 export interface FeaturedSeriesLinks {
@@ -200,6 +221,112 @@ export interface ContentConfig {
 
 /** Content config after defaults are applied — no optional fields. */
 export type ResolvedContentConfig = Required<ContentConfig>;
+
+// =============================================================================
+// Home showcase band
+// =============================================================================
+
+/**
+ * Raw `homeShowcase:` section of `config/site.yaml`.
+ *
+ * Everything the homepage band shows is listed here so the band can be changed by editing YAML —
+ * adding a news line or a tech badge should never mean touching a component.
+ */
+export interface HomeShowcaseConfig {
+  /** Site news, one per line. The strip rotates through them. */
+  news?: string[];
+  /** Tech-stack badges. Free-form labels; the band renders whatever it is given. */
+  techStack?: string[];
+  /**
+   * Category name (as written in `categoryMap`) promoted to the wide poster — the one category that
+   * gets its own block instead of a tile.
+   */
+  someoneCategory?: string;
+}
+
+/** Home showcase config after defaults are applied. */
+export interface ResolvedHomeShowcaseConfig {
+  news: string[];
+  techStack: string[];
+  someoneCategory: string;
+}
+
+// =============================================================================
+// Page views
+// =============================================================================
+
+/**
+ * Raw `views:` section of `config/site.yaml`. Every field is optional —
+ * use {@link ResolvedViewsConfig} for the value consumers see.
+ */
+export interface ViewsConfig {
+  /** Turn the third-party counter on. */
+  enabled?: boolean;
+  /**
+   * Providers to try, in order. A dead service falls through to the next one.
+   * Supported: `vercount`, `busuanzi`, `hits`.
+   */
+  providers?: string[];
+  /** Show a per-article view count on post pages. */
+  articlePageViews?: boolean;
+  /** Show the site-wide total in the footer. */
+  footerSiteViews?: boolean;
+}
+
+/** Views config after defaults are applied. */
+export interface ResolvedViewsConfig {
+  enabled: boolean;
+  providers: string[];
+  articlePageViews: boolean;
+  footerSiteViews: boolean;
+}
+
+// =============================================================================
+// Hero (home cover)
+// =============================================================================
+
+/**
+ * Raw `hero:` section of `config/site.yaml`. Every field is optional —
+ * use {@link ResolvedHeroConfig} for the value consumers see.
+ */
+export interface HeroConfig {
+  /**
+   * Fill the first screen with the image and let everything else scroll over it.
+   * `false` keeps the theme's own band-height banner with its wave edge.
+   */
+  fullScreen?: boolean;
+  /**
+   * Banner artwork: a site-absolute path under `public/` (`/img/hero.webp`) or a
+   * remote URL. Defaults to the bundled `site_header_1920.webp`.
+   */
+  image?: string;
+  /**
+   * Portrait (phone) artwork, used instead of {@link image} on narrow screens.
+   *
+   * A wide landscape banner cropped to a tall phone screen loses most of its
+   * subject, so a full-screen hero wants its own vertical composition. Omit it and
+   * the landscape banner is centre-cropped as before (what the band banner always did).
+   */
+  imagePortrait?: string;
+  /**
+   * Strength of the shade between the artwork and the title, `0`…`1`.
+   * `1` is the theme default; lower it when the photo is dark enough already.
+   */
+  scrim?: number;
+}
+
+/** Hero config after defaults are applied. */
+export interface ResolvedHeroConfig {
+  fullScreen: boolean;
+  image: string;
+  /**
+   * Portrait artwork, or `undefined` for "none configured" — the landscape banner is then
+   * centre-cropped on phones. Explicit type rather than `Required<HeroConfig>` because that
+   * helper would erase the `undefined` and make "no portrait art" unrepresentable.
+   */
+  imagePortrait: string | undefined;
+  scrim: number;
+}
 
 // =============================================================================
 // Motion
@@ -697,6 +824,14 @@ export interface SiteYamlConfig {
   content?: ContentConfig;
   /** Motion intensity default and decorative sakura effects. */
   motion?: MotionConfig;
+  /** Opening cover: full-screen pinned artwork vs. the theme's band banner. */
+  hero?: HeroConfig;
+  /** Third-party page-view counter (several providers, tried in order). */
+  views?: ViewsConfig;
+  /** Content of the homepage showcase band (news strip, tech stack, the featured category). */
+  homeShowcase?: HomeShowcaseConfig;
+  /** Whitelist of images eligible as article covers; a fixed pool, never a directory scan. */
+  randomCoverPool?: string[];
   /** Optional dynamic moments archive backed by koharu-suite. */
   moments?: MomentsConfig;
   /** Optional public Markdown writing room. */

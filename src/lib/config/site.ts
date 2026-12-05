@@ -11,13 +11,25 @@ import yamlConfig from '../../../config/site.yaml';
 import { DEFAULT_TIMEZONE, isValidTimezone } from '../timezone';
 import { normalizeColophonConfig } from './colophon';
 import { normalizeContentConfig } from './content';
+import { normalizeCoverPool } from './cover-pool';
 import { normalizeEditorConfig } from './editor';
 import { enabledFeaturedSeriesSlugs, normalizeFeaturedSeries } from './featured-series';
 import { normalizeFriendGroups } from './friends';
+import { normalizeHeroConfig } from './hero';
+import { normalizeHomeShowcaseConfig } from './home-showcase';
 import { normalizeMotionConfig } from './motion';
 import { normalizePostActionsConfig } from './post-actions';
 import { RESERVED_ROUTES } from './reserved-routes';
-import type { I18nConfig, ResolvedContentConfig, ResolvedMotionConfig, ResolvedSiteConfig } from './types';
+import type {
+  I18nConfig,
+  ResolvedContentConfig,
+  ResolvedHeroConfig,
+  ResolvedHomeShowcaseConfig,
+  ResolvedMotionConfig,
+  ResolvedSiteConfig,
+  ResolvedViewsConfig,
+} from './types';
+import { normalizeViewsConfig } from './views';
 
 /** Category name → URL slug map, e.g. `{ '随笔': 'life' }`. */
 export const categoryMap: Record<string, string> = yamlConfig.categoryMap ?? {};
@@ -46,6 +58,18 @@ export const contentConfig: ResolvedContentConfig = normalizeContentConfig(yamlC
 
 /** Default motion level and sakura effect switches with field-level defaults applied. */
 export const motionConfig: ResolvedMotionConfig = normalizeMotionConfig(yamlConfig.motion);
+
+/** Home cover layout (full-screen image vs. the theme's band banner) with defaults applied. */
+export const heroConfig: ResolvedHeroConfig = normalizeHeroConfig(yamlConfig.hero);
+
+/** Third-party page-view counter: which providers to try, and where counts are shown. */
+export const viewsConfig: ResolvedViewsConfig = normalizeViewsConfig(yamlConfig.views);
+
+/** Whitelist of images that may be used as article covers. */
+export const randomCoverPool: string[] = normalizeCoverPool(yamlConfig.randomCoverPool);
+
+/** Homepage band content: news lines, tech badges, and the one category given its own block. */
+export const homeShowcaseConfig: ResolvedHomeShowcaseConfig = normalizeHomeShowcaseConfig(yamlConfig.homeShowcase);
 
 /** Writing room pages are only available when explicitly enabled. */
 export const editorConfig = normalizeEditorConfig(yamlConfig.editor);

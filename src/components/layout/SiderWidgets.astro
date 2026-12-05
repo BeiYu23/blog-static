@@ -1,0 +1,121 @@
+---
+/**
+ * SiderWidgets — the small blocks under the side navigation: a month calendar and site counters.
+ *
+ * Both are computed at build time from data the site already has, so no analytics service is
+ * required:
+ *  - the calendar marks the days that actually have posts or updates;
+ *  - the counters are running days and total word count;
+ *  - the visit count is a local one (`localStorage`), labelled as such — a static site cannot know
+ *    a global page-view total without a backend, and inventing one would be a lie.
+ */
+
+import { siteConfig, viewsConfig } from '@constants/site-config';
+import { getSiteStats } from '@lib/stats';
+import { Icon } from 'astro-icon/components';
+import { getLocaleFromUrl, t } from '@/i18n';
+
+interface Props {
+  /** ISO dates (`yyyy-mm-dd`) of days that have a post published or updated. */
+  markedDays: string[];
+}
+
+const { markedDays } = Astro.props;
+const locale = getLocaleFromUrl(Astro.url.pathname);
+
+const stats = await getSiteStats();
+
+// Running days: from the configured start year to today, so the number is stable per build.
+const startYear = siteConfig.startYear ?? new Date().getFullYear();
+const startDate = new Date(Date.UTC(startYear, 0, 1));
+const daysRunning = Math.max(1, Math.floor((Date.now() - startDate.getTime()) / 86_400_000));
+
+/*
+  Calendar grid for the current month. Built with UTC arithmetic so a build running near midnight
+  in any timezone cannot shift a day into the previous month.
+*/
+const today = new Date();
+const year = today.getUTCFullYear();
+const month = today.getUTCMonth(); // 0-based
+const firstWeekday = new Date(Date.UTC(year, month, 1)).getUTCDay(); // 0 = Sunday
+const daysInMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+const todayDate = today.getUTCDate();
+
+const marked = new Set(markedDays);
+
+/** Leading blanks so day 1 lands on its real weekday column. Monday-first, matching the locale. */
+const leadingBlanks = (firstWeekday + 6) % 7;
+
+const cells = [
+  ...Array.from({ length: leadingBlanks }, () => null),
+  ...Array.from({ length: daysInMonth }, (_, index) => {
+    const day = index + 1;
+    const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    return { day, marked: marked.has(iso), today: day === todayDate };
+  }),
+];
+
+const weekdays = ['一', '二', '三', '四', '五', '六', '日'];
+const monthLabel = `${year}.${String(month + 1).padStart(2, '0')}`;
+---
+
+<div class="home-widgets">
+  <section class="home-widget home-calendar" aria-label={t(locale, 'homeInfo.calendar')}>
+    <header class="home-widget-head">
+      <span class="home-widget-title">{t(locale, 'homeInfo.calendar')}</span>
+      <span class="home-widget-meta">{monthLabel}</span>
+    </header>
+    <div class="home-calendar-grid" role="grid">
+      {weekdays.map((label) => <span class="home-calendar-weekday" role="columnheader">{label}</span>)}
+      {
+        cells.map((cell) =>
+          cell ? (
+            <span
+              class:list={['home-calendar-day', cell.marked && 'is-marked', cell.today && 'is-today']}
+              role="gridcell"
+              aria-label={`${cell.day}${cell.marked ? ' · 有更新' : ''}`}
+            >
+              {cell.day}
+            </span>
+          ) : (
+            <span class="home-calendar-day is-blank" role="gridcell" aria-hidden="true" />
+          ),
+        )
+      }
+    </div>
+    <p class="home-widget-hint">{t(locale, 'homeInfo.calendarHint')}</p>
+
+    {/*
+      Site-wide visit count, at the foot of the calendar card. It comes from the third-party counter
+      (see `views.providers`); the wrapper stays hidden until a provider answers, so a service that
+      is down leaves no empty label behind.
+    */}
+    {
+      viewsConfig.enabled && viewsConfig.footerSiteViews && (
+        <div class="home-views" data-view-wrapper hidden title={t(locale, 'homeInfo.siteViews')}>
+          <Icon name="ri:eye-line" class="size-3.5" aria-hidden="true" />
+          <span class="home-views-label">{t(locale, 'homeInfo.siteViews')}</span>
+          <span class="home-views-value" data-view-count="site">—</span>
+          <span class="home-views-unit">{t(locale, 'homeInfo.unitTime')}</span>
+        </div>
+      )
+    }
+  </section>
+
+  {/*
+    Its own card, separate from the calendar. Two figures split the width evenly; the labels carry
+    the unit ("运行天数", "总字数"), so no unit line is emitted and nothing can wrap to a second row.
+  */}
+  <section class="home-widget home-counters" aria-label={t(locale, 'homeInfo.daysRunning')}>
+    <dl class="home-counter-list">
+      <div class="home-counter">
+        <dt class="home-counter-label">{t(locale, 'homeInfo.daysRunning')}</dt>
+        <dd class="home-counter-value">{daysRunning}</dd>
+      </div>
+      <div class="home-counter">
+        <dt class="home-counter-label">{t(locale, 'homeInfo.totalWords')}</dt>
+        <dd class="home-counter-value">{stats.formattedWords}</dd>
+      </div>
+    </dl>
+  </section>
+</div>

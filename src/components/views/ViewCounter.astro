@@ -1,0 +1,27 @@
+---
+/**
+ * ViewCounter — mounts the third-party view counter for the current page.
+ *
+ * Rendered once per page. It emits the provider list for the client module to read; that module
+ * fills every `[data-view-count]` element on the page, so a site total in the sider and a
+ * per-article figure in the header both come from one set of requests.
+ */
+
+import { viewsConfig } from '@constants/site-config';
+
+const enabled = viewsConfig.enabled && viewsConfig.providers.length > 0;
+---
+
+{enabled && <div data-views-providers={JSON.stringify(viewsConfig.providers)} hidden />}
+
+{
+  enabled && (
+    /*
+      A client `<script>`, not a frontmatter import: this module touches `document` at load time, and
+      a frontmatter import would be evaluated during SSR, where those APIs do not exist.
+    */
+    <script>
+      import '@scripts/views';
+    </script>
+  )
+}

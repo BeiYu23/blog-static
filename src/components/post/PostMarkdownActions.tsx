@@ -32,7 +32,7 @@ interface LocalEditorLink {
   href: string;
 }
 
-interface PostMarkdownActionsProps {
+export interface PostMarkdownActionsProps {
   locale: string;
   /** Same-origin path to the raw source, e.g. `/post/note/foo.md`. */
   sourcePath: string;

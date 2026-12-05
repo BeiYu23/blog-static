@@ -74,6 +74,7 @@ categoryMap:
   笔记: note
   工具: tools
   周刊: weekly
+  某人: someone # 恋爱记录，首页会单独展示这一栏
   # Secondary categories (for nested paths)
   前端: front-end
   CSS: css
@@ -90,20 +91,25 @@ categoryMap:
 # 字段说明：
 #   link: 分类链接路径，对应 categoryMap 中的英文 slug
 #   label: 卡片上显示的分类名称
-#   image: 封面图片路径（相对于 public 目录）
 #   description: 分类描述文字，显示在卡片上
+#   cover: 封面怎么来，三选一（不写默认 post）
+#            fixed  → 用下面的 image，写什么用什么
+#            post   → 用该分类下最新一篇文章自己的封面
+#            random → 从 randomCoverPool 里抽一张（按分类固定，不会每次构建都变）
+#   image: 仅 cover: fixed 时需要。写了但在 post/random 模式下会被忽略，不会混进来。
 # -----------------------------------------------------------------------------
 featuredCategories:
   - link: life # 对应 categoryMap 中 随笔: life
     label: 随笔
-    image: /img/cover/2.webp
+    cover: post # 跟着这个分类最新文章的封面走
     description: 生活记录、随想随笔
   - link: note # 对应 categoryMap 中 笔记: note
     label: 笔记
-    image: /img/cover/4.webp
+    cover: random # 从随机池抽，按分类固定
     description: 技术笔记、学习记录
   - link: note/front-end # 嵌套分类：笔记/前端
     label: 前端
+    cover: fixed # 指定死下面这张
     image: /img/cover/1.webp
     description: 前端开发相关
   # 只保留站内已有文章的分类：分类页由文章动态生成，链接到空分类会 404
@@ -299,13 +305,39 @@ announcements:
 
 
 # =============================================================================
-# Default Cover List
-# 默认封面列表 - 文章没有指定封面时将随机从列表中选择一张作为封面
-# 不设置则使用内置的 21 张默认封面 (/img/cover/1~21.webp)
+# Random Image Pool (文章封面随机池)
 # =============================================================================
-# defaultCoverList:
-#   - /img/cover/1.webp
-#   - https://example.com/custom-cover.webp
+# 专门放「适合当文章封面」的图。分类卡片、没有封面的文章都从这里随机取一张。
+#
+# 怎么用：
+#   1. 把图丢进 public/img/images/ 目录
+#   2. 在下面 randomCoverPool 里列出可用的文件名
+#   3. 不想用的图（表情包、截图、尺寸怪异的）就不要写进来 —— 池子是白名单，不写就不会被抽到
+#
+# 留空则退回内置的 21 张默认封面。
+# -----------------------------------------------------------------------------
+randomCoverPool:
+  - /img/images/1.webp
+  - /img/images/2.webp
+  - /img/images/3.webp
+  - /img/images/4.webp
+  - /img/images/5.webp
+  - /img/images/6.webp
+  - /img/images/7.webp
+  - /img/images/8.webp
+  - /img/images/9.webp
+  - /img/images/10.webp
+  - /img/images/11.webp
+  - /img/images/12.webp
+  - /img/images/13.webp
+  - /img/images/14.webp
+  - /img/images/15.webp
+  - /img/images/16.webp
+  - /img/images/17.webp
+  - /img/images/18.webp
+  - /img/images/19.webp
+  - /img/images/20.webp
+  - /img/images/21.webp
 
 
 # =============================================================================
@@ -369,6 +401,26 @@ motion:
   level: lively
   heroPetals: true
   clickBurst: true
+
+# =============================================================================
+# Hero (开屏头图)
+# 首页与内页开屏横幅的形态
+# =============================================================================
+# 字段说明：
+#   fullScreen: true 时开屏图铺满整屏并固定在视口，页面内容像卡片一样从下方滚上来
+#               false 则保留主题默认的「banner 高度 + 波浪底边」
+#   image:      横向（桌面）开屏图，可写 public 下的站内路径（/img/xxx.webp，会走图片压缩流程）
+#               或完整外链（https://...，原样引用不做压缩）
+#   imagePortrait: 竖屏（手机）开屏图，窄屏时替代 image 使用
+#               不配则手机沿用 image 从中心裁切（横图裁成竖屏会丢掉大半个画面，建议单独配一张）
+#   scrim:      图片与标题之间的压暗强度，范围 0~1
+#               1 = 主题默认（保证白色标题在亮图上可读）；调低图片更亮更透，调高文字更清晰
+# -----------------------------------------------------------------------------
+hero:
+  fullScreen: true
+  image: /img/site_header_1920.webp
+  imagePortrait: /img/site_header_portrait.webp
+  scrim: 1
 
 # =============================================================================
 # Moments Archive (optional)
@@ -734,6 +786,52 @@ analytics:
     #   token: your-umami-share-token
     #   article_page_views: true
     #   footer_site_stats: true
+
+# =============================================================================
+# Page Views (third-party counter)
+# =============================================================================
+# 静态站点没有后端，访问量取自第三方计数服务。这里配置多个，按顺序尝试：
+# 前一个服务挂了就自动用下一个，而不是干脆不显示数字。
+#
+# 可用服务（providers 里按顺序填）：
+#   vercount  https://vercount.one        JSON 接口，同时给站点 PV 和单页 PV（推荐首选）
+#   busuanzi  https://busuanzi.ibruce.info 不蒜子，JSONP，最老牌但接口较慢
+#   abacus    https://abacus.jasoncameron.dev  countapi 的继任者，JSON + 跨域，站点/单页各一个计数器（兜底用）
+#
+# articlePageViews: 在文章页标题下方显示该文阅读量
+# footerSiteViews:  在侧栏「更新日历」卡片底部显示全站访问量
+# -----------------------------------------------------------------------------
+views:
+  enabled: true
+  providers:
+    - vercount
+    - busuanzi
+    - abacus
+  articlePageViews: true
+  footerSiteViews: true
+
+# =============================================================================
+# Home showcase band
+# =============================================================================
+# 首页顶部那块横板的内容配置。想加东西改这里，不用动代码。
+#
+#   news:             本站新闻，一行一条，顶部条带会轮播显示
+#   techStack:        技术栈标签，想加就加，一行一个
+#   someoneCategory:  单独展示的分类名（必须在上面的 categoryMap 里），默认「某人」
+#   featuredMoods:    3 号位下方的可选补充，留空就不显示
+# -----------------------------------------------------------------------------
+homeShowcase:
+  news:
+    - 站点上线，内容慢慢补
+    - 首页横板改版完成
+  techStack:
+    - Astro
+    - TypeScript
+    - React
+    - Tailwind
+    - Vite
+    - Node
+  someoneCategory: 某人
 
 # =============================================================================
 # SEO Configuration

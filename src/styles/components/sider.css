@@ -42,10 +42,15 @@
 
 /* ── Profile ─────────────────────────────────────────────── */
 
+/*
+  The column holds separate blocks — profile, navigation, then each widget — rather than one sheet.
+  The gap is the same unit as the space between the sider and the article, so the vertical rhythm
+  matches the horizontal one.
+*/
 .home-info {
   display: flex;
   flex-direction: column;
-  padding-bottom: 1rem;
+  gap: 1rem;
 }
 
 .home-identity {
@@ -333,13 +338,23 @@ html:is([data-motion="reduced"], .motion-off) .home-greeting {
 
 /* ── Navigation ──────────────────────────────────────────── */
 
+/*
+  Every block in the column shares one surface recipe: profile, navigation, calendar, counters.
+  Declaring it once keeps the four from drifting apart, and makes "block" a property of the layout
+  rather than of each element.
+*/
+.home-profile,
+.home-nav,
+.home-widget {
+  border-radius: 1rem;
+  background: color-mix(in oklab, var(--gradient-bg-start) 74%, transparent);
+}
+
 .home-nav {
   display: flex;
   flex-direction: column;
   gap: 0.125rem;
-  margin-top: 1rem;
-  padding-top: 1rem;
-  border-top: 1px solid hsl(var(--border) / 0.8);
+  padding: 0.625rem;
 }
 
 .home-nav-row,
@@ -373,6 +388,7 @@ html:is([data-motion="reduced"], .motion-off) .home-greeting {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  will-change: transform, opacity;
 }
 
 .home-nav-icon {
@@ -897,4 +913,277 @@ html:is([data-motion="reduced"], .motion-off) :is(.series-progress-default, .ser
 
 .series-thread-item:focus-visible {
   outline-offset: -2px;
+}
+
+/* ── Widgets: calendar + counters ────────────────────────────
+   Two small blocks under the side navigation. They are quiet by design: hairline surfaces, muted
+   labels, and the accent reserved for the one number that matters (today, a marked day).
+*/
+
+/*
+  The widget stack sits below the navigation. Separation comes from space and from each card's own
+  surface — no rule is drawn here: a line would read as a divider inside one block, while these are
+  separate blocks that happen to share a column.
+*/
+.home-widgets {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.home-widget {
+  padding: 0.75rem;
+}
+
+.home-widget-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.home-widget-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: hsl(var(--foreground) / 0.75);
+}
+
+.home-widget-meta {
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.6875rem;
+  color: hsl(var(--muted-foreground) / 0.85);
+}
+
+.home-widget-hint {
+  margin: 0.5rem 0 0;
+  font-size: 0.625rem;
+  line-height: 1.4;
+  color: hsl(var(--muted-foreground) / 0.7);
+}
+
+/* Calendar grid: seven columns, each cell a small fixed square so the block never reflows. */
+.home-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.home-calendar-weekday {
+  display: grid;
+  place-items: center;
+  height: 1.125rem;
+  font-size: 0.625rem;
+  color: hsl(var(--muted-foreground) / 0.7);
+}
+
+.home-calendar-day {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 1.375rem;
+  border-radius: 0.375rem;
+  font-size: 0.6875rem;
+  color: hsl(var(--foreground) / 0.6);
+  transition:
+    background-color 180ms var(--ease-out-quart),
+    color 180ms var(--ease-out-quart);
+}
+
+.home-calendar-day.is-blank {
+  visibility: hidden;
+}
+
+/* A day with an update gets a dot under the number; the number itself stays neutral. */
+.home-calendar-day.is-marked {
+  color: hsl(var(--foreground) / 0.85);
+  font-weight: 600;
+}
+
+.home-calendar-day.is-marked::after {
+  content: "";
+  position: absolute;
+  bottom: 1px;
+  left: 50%;
+  width: 3px;
+  height: 3px;
+  translate: -50% 0;
+  border-radius: 999px;
+  background: hsl(var(--primary));
+}
+
+.home-calendar-day.is-today {
+  background: hsl(var(--primary) / 0.18);
+  color: hsl(var(--primary));
+  font-weight: 700;
+}
+
+/* Counters: three even columns, label above the number so the digits carry the row. */
+/* Two figures, each taking exactly half the card. */
+.home-counter-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  text-align: center;
+}
+
+/* A hairline between the two halves, drawn on the divider rather than as a separate element. */
+.home-counter + .home-counter {
+  border-left: 1px solid hsl(var(--primary) / 0.15);
+}
+
+.home-counter {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.125rem;
+}
+
+.home-counter-label {
+  font-size: 0.625rem;
+  letter-spacing: 0.04em;
+  color: hsl(var(--muted-foreground) / 0.8);
+  /* The label is the only text here; keep it from breaking into two rows. */
+  white-space: nowrap;
+}
+
+.home-counter-value {
+  order: -1;
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: hsl(var(--foreground));
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-widget {
+    transition: background-color 220ms var(--ease-out-quart);
+  }
+}
+
+/*
+  The drawer is a phone-sized panel: adding a month grid and three counters there would push the
+  navigation off screen. The widgets belong to the desktop column.
+*/
+[data-variant="drawer"] .home-widgets {
+  display: none;
+}
+
+/* Site-wide visit count at the foot of the calendar card. */
+.home-views {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px dashed hsl(var(--primary) / 0.18);
+  color: hsl(var(--muted-foreground) / 0.85);
+  font-size: 0.6875rem;
+}
+
+.home-views-label {
+  flex: 1;
+  letter-spacing: 0.03em;
+}
+
+.home-views-value {
+  font-weight: 700;
+  color: hsl(var(--primary));
+  font-variant-numeric: tabular-nums;
+}
+
+.home-views-unit {
+  color: hsl(var(--muted-foreground) / 0.6);
+}
+
+/*
+  Column masthead: a low card that titles the sider and lines up with the "置顶文章" divider in the
+  article column beside it. Same surface recipe as the other blocks; only the height is fixed, so
+  the strip reads as a label rather than a panel.
+*/
+.home-masthead {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.5rem;
+  padding-inline: 1rem;
+  border-radius: 1rem;
+  background: color-mix(in oklab, var(--gradient-bg-start) 74%, transparent);
+}
+
+.home-masthead-icon {
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  color: hsl(var(--primary) / 0.85);
+}
+
+/*
+  A one-line window that never stops scrolling. The track holds every quote twice; the animation
+  travels exactly one copy, so the second copy is already in place when the first leaves and the
+  loop has no seam.
+*/
+.home-masthead-viewport {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  line-height: 1.4;
+  /* Fade the ends so a line enters and leaves instead of being chopped by the border. */
+  mask-image: linear-gradient(to right, transparent, #000 8px, #000 calc(100% - 16px), transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8px, #000 calc(100% - 16px), transparent);
+}
+
+.home-masthead-track {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  white-space: nowrap;
+  animation: masthead-marquee var(--marquee-duration, 40s) linear infinite;
+  will-change: transform;
+}
+
+.home-masthead-track.is-paused {
+  animation-play-state: paused;
+}
+
+.home-masthead-item {
+  color: hsl(var(--foreground) / 0.78);
+  font-size: 0.8125rem;
+  letter-spacing: 0.02em;
+}
+
+.home-masthead-sep {
+  color: hsl(var(--primary) / 0.55);
+  font-size: 0.8125rem;
+}
+
+@keyframes masthead-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(var(--marquee-distance, -50%));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-masthead-track {
+    animation: none;
+  }
+}
+
+/*
+  The gap below the masthead (2rem) is deliberately larger than the 1rem between the other blocks:
+  it is what pushes the profile card down onto the first article card's line, and it absorbs the
+  extra offset the masthead replaced.
+*/
+.home-masthead + .home-profile {
+  margin-top: 1rem;
 }

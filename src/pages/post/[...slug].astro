@@ -2,6 +2,7 @@
 import { render } from 'astro:content';
 import CustomContent from '@components/common/CustomContent.astro';
 import HomeSider from '@components/layout/HomeSider.astro';
+import ArticleHeader from '@components/post/ArticleHeader.astro';
 import ColophonBanner from '@components/post/colophon/ColophonBanner.astro';
 import ColophonSeal from '@components/post/colophon/ColophonSeal.astro';
 import PostPagination from '@components/post/PostPagination.astro';
@@ -36,7 +37,6 @@ import { getOgImageUrl } from '@lib/seo/og-image';
 import { absoluteUrl, stripBase, withBase } from '@lib/utils';
 import { Icon } from 'astro-icon/components';
 import { Comment } from '@/components/comment';
-import PostMarkdownActions from '@/components/post/PostMarkdownActions';
 import { defaultLocale, getLocaleLabel, localizedPath, t } from '@/i18n';
 import { extractTextFromMarkdown } from '@/lib/sanitize';
 import { postRoute } from '../_shared/routes';
@@ -203,47 +203,24 @@ if (post.data.description) {
     <div
       class={`shadow-box bg-gradient-start flex min-w-0 w-full max-w-full flex-col gap-2 overflow-x-clip ${CONTENT_PADDING.standard}`}
     >
-      <!-- Breadcrumb Navigation -->
-      <nav class="text-muted-foreground flex items-center justify-between gap-2 text-sm">
-        <div class="flex items-center gap-2">
-          <div class="flex items-center gap-1">
-            <!-- Home Icon and Link -->
-            <Icon name="fa6-solid:house-chimney" class="h-4 w-4" />
-            <a href={localizedPath('/', locale)} aria-label={homeName}>
-              <span class="hover:text-blue transition-colors duration-300">{homeName}</span>
-            </a>
-          </div>
-          <!-- Category Breadcrumbs -->
-          {
-            breadcrumbCategories.map((category, index) => (
-              <>
-                <Icon name="ri:arrow-right-s-line" class="text-muted-foreground/60 h-4 w-4" />
-                <a
-                  href={category.link}
-                  class={`hover:text-blue transition-colors duration-300 ${index === breadcrumbCategories.length - 1 ? 'text-primary bg-primary/10 hover:text-primary hover:bg-primary/20 rounded-full px-2.5 py-1' : ''}`}
-                  aria-label={t(locale, 'breadcrumb.goToCategory', { name: category.name })}
-                >
-                  {category.name}
-                </a>
-              </>
-            ))
-          }
-        </div>
-        {
-          isPostSourcePublic(post.data, post.body, import.meta.env.PROD) && (
-            <PostMarkdownActions
-              client:idle
-              locale={locale}
-              sourcePath={postSourcePath}
-              filename={getPostSourceFilename(postSlug)}
-              copy={postActionsConfig.copyMarkdown}
-              download={postActionsConfig.downloadMarkdown}
-              editorHref={postEditorHref}
-              localEditors={localEditors}
-            />
-          )
-        }
-      </nav>
+      {/*
+        Title block, laid out after the reference blog: taxa above a large centred title, a rule on
+        each side of it, metadata centred below. It replaces the old breadcrumb strip — the
+        categories it used to carry are now in the header's taxa row, and the source-file actions
+        moved into the metadata line so nothing is lost.
+      */}
+      <ArticleHeader
+        post={post}
+        locale={locale}
+        markdownActions={isPostSourcePublic(post.data, post.body, import.meta.env.PROD) ? {
+          sourcePath: postSourcePath,
+          filename: getPostSourceFilename(postSlug),
+          copy: postActionsConfig.copyMarkdown,
+          download: postActionsConfig.downloadMarkdown,
+          editorHref: postEditorHref,
+          localEditors,
+        } : undefined}
+      />
       {isFallback && (
         <div class="flex items-center gap-2 rounded-lg border border-amber-500/20 bg-amber-500/10 px-4 py-3 text-sm text-amber-700 dark:text-amber-400">
           <Icon name="ri:translate-2" class="h-4 w-4 shrink-0" />

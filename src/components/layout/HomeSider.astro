@@ -289,6 +289,18 @@ const seriesName = post && type === HomeSiderType.POST ? translateCategoryName(g
       transition-duration: 260ms;
       transition-timing-function: var(--ease-in-quart);
     }
+
+    /*
+      Full-screen hero (`hero.fullScreen`): the sider is a glass card sized by its content, so the
+      viewport-tall height above does not apply — it would stretch the card for the whole screen.
+      This has to live here rather than in cover.css: both rules target `.page-home-sider`, and the
+      component's scoped attribute would otherwise win over the global stylesheet. The `auto` also
+      has to survive the header-slide state above, hence the second selector.
+    */
+    :global([data-hero-full-screen]) .page-home-sider,
+    :global(body:has(#site-header.-translate-y-full)[data-hero-full-screen]) .page-home-sider {
+      height: auto;
+    }
   }
 
   :global(html.motion-off) .page-home-sider {

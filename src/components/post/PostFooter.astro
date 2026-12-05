@@ -37,7 +37,7 @@ const rightPool = totalPosts <= 10 ? allPostItems : allPostItems.slice(Math.floo
 const relatedPosts = hasData && post ? getRelatedPosts(post, allPosts, 5).map(toPostRefWithCategory) : [];
 ---
 
-<div class="tablet:grid-cols-1 grid grid-cols-2 gap-4 px-10 md:px-6">
+<div class="post-footer tablet:grid-cols-1 grid grid-cols-2 gap-4 px-10 md:px-6">
   {totalPosts <= 10 ? (
     <PostFooterLists client:visible allPosts={allPostItems} relatedPosts={relatedPosts} leftCount={leftCount} rightCount={rightCount} locale={locale} />
   ) : (

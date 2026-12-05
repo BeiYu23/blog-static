@@ -14,9 +14,13 @@ import {
   enabledLocaleCodes,
   enabledSeriesSlugList,
   featuredSeriesList,
+  heroConfig,
+  homeShowcaseConfig,
   i18nConfig,
   motionConfig,
+  randomCoverPool,
   siteConfig,
+  viewsConfig,
 } from '@lib/config/site';
 import type {
   AnalyticsConfig,
@@ -33,7 +37,17 @@ import type { UmamiStatsConfig } from '@/types/umami-stats';
 import yamlConfig from '../../config/site.yaml';
 import { DEFAULT_ROUTERS, RESERVED_ROUTES } from './router';
 
-export { contentConfig, editorConfig, i18nConfig, motionConfig, siteConfig };
+export {
+  contentConfig,
+  editorConfig,
+  heroConfig,
+  homeShowcaseConfig,
+  i18nConfig,
+  motionConfig,
+  randomCoverPool,
+  siteConfig,
+  viewsConfig,
+};
 
 export const socialConfig: SocialConfig = yamlConfig.social ?? {};
 

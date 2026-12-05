@@ -3,6 +3,7 @@ import PageIntro from '@components/common/PageIntro.astro';
 import FriendRequestForm from '@components/friends/FriendRequestForm';
 import FriendsGrid from '@components/friends/FriendsGrid.astro';
 import { friendsData } from '@constants/friends-config';
+import { siteConfig, socialConfig } from '@constants/site-config';
 import { Comment } from '@/components/comment';
 import { defaultLocale, t } from '@/i18n';
 
@@ -10,13 +11,41 @@ interface Props {
   locale?: string;
 }
 const { locale = defaultLocale } = Astro.props;
+
+/**
+ * This site's own six-line config, assembled from real config rather than typed by hand — the block
+ * exists to be copied onto other people's 友人帐 pages, so it has to be correct.
+ */
+const contactEmail = socialConfig.email?.url?.replace(/^mailto:/, '');
+const myConfig = [
+  `site: ${siteConfig.title}`,
+  `url: ${siteConfig.site}`,
+  `owner: ${siteConfig.name ?? siteConfig.alternate ?? siteConfig.title}`,
+  `desc: ${siteConfig.description ?? siteConfig.subtitle ?? ''}`,
+  `image: ${siteConfig.avatar ?? '/img/avatar.webp'}`,
+  `color: "#ffc0cb"`,
+].join('\n');
+
+const hasFriends = friendsData.length > 0;
 ---
 
-<div class="index-surface shadow-box flex flex-col gap-8">
+<div class="index-surface shadow-box flex flex-col gap-6">
+  {/* Roster heading: the count and the title share one line, so the page opens on the register. */}
   <PageIntro className="page-intro-flush" stats={[{ value: friendsData.length, label: t(locale, 'friends.countUnit') }]} />
-  <FriendsGrid locale={locale} />
-  <div class="mb-4">
-    <FriendRequestForm locale={locale} client:visible />
-    <Comment />
-  </div>
+
+  {/*
+    An empty roster is a line, not a viewport. The old empty state reserved 10rem to say one
+    sentence, which pushed the only thing a visitor can actually do below the fold.
+  */}
+  {!hasFriends && (
+    <p class="friends-empty-line">
+      <span class="friends-empty-mark" aria-hidden="true" />
+      {t(locale, 'friends.emptyDesc')}
+    </p>
+  )}
+
+  {hasFriends && <FriendsGrid locale={locale} />}
+
+  <FriendRequestForm locale={locale} myConfig={myConfig} contactEmail={contactEmail} client:visible />
+  <Comment />
 </div>

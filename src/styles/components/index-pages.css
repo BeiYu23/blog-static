@@ -7,6 +7,12 @@
   contain: layout style inline-size;
   padding: 2rem 2.5rem 2.5rem;
   background: hsl(var(--card));
+  /*
+    Same corner as every other card on the page (article panel, sider blocks, post cards). Without
+    it this panel was the only square-cornered surface left, which read as a layout mistake next to
+    the rounded cards it contains.
+  */
+  border-radius: 1rem;
 }
 
 .page-intro {

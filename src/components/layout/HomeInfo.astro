@@ -9,6 +9,7 @@ import { getLqipStyle } from '@lib/lqip';
 import { filterNavItems, withBase } from '@lib/utils';
 import { Icon } from 'astro-icon/components';
 import { getLocaleFromUrl, localizedPath, resolveNavName, stripLocaleFromPath, t } from '@/i18n';
+import SiderWidgets from './SiderWidgets.astro';
 import Social from './Social.astro';
 
 interface Props {
@@ -22,6 +23,23 @@ const postCount = await getPostCount(locale);
 const { countMap } = await getCategoryList(locale);
 const posts = await getSortedPosts(locale);
 const tagCount = Object.keys(getAllTags(posts)).length;
+
+/**
+ * Days that have an update, for the calendar. Publishes and edits both count: a reader looking at
+ * the calendar wants to know "was there anything new that day", not only "was a post created".
+ */
+const toIsoDay = (value: Date | string | undefined): string | null => {
+  if (!value) return null;
+  const date = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString().slice(0, 10);
+};
+const markedDays = [
+  ...new Set(
+    posts
+      .flatMap((post) => [toIsoDay(post.data.date), toIsoDay(post.data.updated)])
+      .filter((day): day is string => day !== null),
+  ),
+];
 
 const filteredRouters = filterNavItems(routers, configuredSeriesSlugs, enabledSeriesSlugs, RESERVED_ROUTES);
 const strippedPath = stripLocaleFromPath(Astro.url.pathname);
@@ -41,6 +59,23 @@ const stats = [
 ---
 
 <div class="home-info" data-variant={isDrawer ? 'drawer' : 'sider'} data-home-info-container>
+  {/*
+    Masthead: a continuous marquee of one-liners, sitting level with the content panel's top edge.
+
+    The quotes scroll left without stopping, each shown in full; the track is duplicated in the
+    script so the loop is seamless. See `src/scripts/quote-masthead.ts` for the data.
+  */}
+  {!isDrawer && (
+    <div class="home-masthead" data-quote-root>
+      <Icon name="ri:double-quotes-l" class="home-masthead-icon" aria-hidden="true" />
+      <span class="home-masthead-viewport">
+        <span class="home-masthead-track" data-quote-track>
+          <span class="home-masthead-item">{t(locale, 'homeInfo.quoteFallback')}</span>
+        </span>
+      </span>
+    </div>
+  )}
+
   <div class="home-profile" data-home-profile>
     <div class="home-identity">
       <div
@@ -122,9 +157,14 @@ const stats = [
       })
     }
   </nav>
+
+  {/* Calendar and counters: build-time data, so they cost no request and need no backend. */}
+  <SiderWidgets markedDays={markedDays} />
 </div>
 
 <script>
+  import '@scripts/quote-masthead';
+
   // Delegated listeners serve every sider copy (desktop and drawer) across page swaps.
   document.addEventListener('click', (event) => {
     const trigger = (event.target as Element | null)?.closest?.('[data-collapse-trigger]');
