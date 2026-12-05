@@ -5,7 +5,8 @@ import { Badge } from '@components/ui/badge';
 import { Button } from '@components/ui/button';
 import { ScrollableRow } from '@components/ui/ScrollableRow';
 import { Routes } from '@constants/router';
-import { createArticleStatsConfig, defaultCoverList } from '@constants/site-config';
+import { createArticleStatsConfig, defaultCoverList, randomCoverPool } from '@constants/site-config';
+import { translateTag } from '@lib/config/taxonomy';
 import { buildCategoryPath, buildTagPath, getCategoryArr, translateCategoryName } from '@lib/content';
 import { displayDate } from '@lib/date';
 import { getLqipProps } from '@lib/lqip';
@@ -30,7 +31,9 @@ const { cover, date, categories, title, draft, description, slug, link, tags, wo
   data ?? {};
 
 const locale = getLocaleFromUrl(Astro.url.pathname);
-const finalCover = cover ?? randomCover ?? defaultCoverList[0];
+// Order: the post's own cover, then the shuffled cover a list hands down, then the curated pool, then
+// the built-in list. The pool sits ahead of the built-in covers so a curated image is what shows.
+const finalCover = cover ?? randomCover ?? randomCoverPool[0] ?? defaultCoverList[0];
 const href = localizedPath(routeBuilder(Routes.Post, { slug, link, title }), locale);
 const isDraft = import.meta.env.DEV && draft === true;
 const isFallback = postLocale != null && locale !== defaultLocale && postLocale !== locale;
@@ -211,7 +214,8 @@ const titleMorph = postTitleMorphName(slug);
                 className='hover:text-badge-primary/80 shrink-0 cursor-pointer gap-0.5 border-none px-1 text-xs font-bold whitespace-nowrap transition-colors duration-300 flex'
                 variant="outline"
               >
-                <Icon name="fa6-solid:tags" /> {tag}
+                {/* The chip shows the mapped name, so the text and its link agree. */}
+                <Icon name="fa6-solid:tags" /> {translateTag(tag)}
               </Badge>
             </a>
           ))}
