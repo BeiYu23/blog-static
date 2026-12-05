@@ -1,0 +1,596 @@
+/*
+  Homepage showcase band — four blocks, four jobs.
+
+  1 news strip    about site news, rotates
+  2 wide feature  the promoted category and its newest posts
+  3 side column   tech stack plus an optional notes slot
+  4 tile row      the remaining featured categories
+
+  All colour and size come from the theme's tokens, so the band belongs to the surrounding pink
+  theme rather than importing a palette of its own.
+*/
+
+.home-showcase {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-block: 1.5rem 2rem;
+}
+
+/* ── 1 · News strip ─────────────────────────────────────────── */
+
+.showcase-ticker {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.75rem;
+  background: color-mix(in oklab, var(--gradient-bg-start) 88%, transparent);
+  box-shadow: 0 0.5rem 1.5rem -1rem rgb(20 8 20 / 0.35);
+}
+
+.showcase-ticker-tag {
+  flex-shrink: 0;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+/*
+  One line tall, with the lines stacked inside. Only `.is-current` is visible; the script swaps that
+  class while animating, so the strip never grows or jumps as the text changes length.
+*/
+.showcase-ticker-viewport {
+  position: relative;
+  display: block;
+  flex: 1;
+  min-width: 0;
+  height: 1.25rem;
+  overflow: hidden;
+}
+
+.showcase-ticker-track {
+  display: block;
+}
+
+.showcase-ticker-line {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  overflow: hidden;
+  color: hsl(var(--foreground) / 0.8);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.showcase-ticker-line.is-current {
+  opacity: 1;
+}
+
+/* ── 2 + 3 · Feature and aside ──────────────────────────────── */
+
+.showcase-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.showcase-feature {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.5rem 1.75rem;
+  border-radius: 1rem;
+  background:
+    linear-gradient(150deg, hsl(var(--primary) / 0.3), hsl(var(--primary) / 0.08) 58%, transparent),
+    color-mix(in oklab, var(--gradient-bg-start) 90%, transparent);
+  box-shadow: 0 1rem 2.5rem -1.5rem rgb(20 8 20 / 0.35);
+}
+
+/*
+  ── Hero tier ────────────────────────────────────────────────
+
+  The two avatars joined by a link mark, title above, context below, everything centred. Centring is
+  the point: it separates this from the left-aligned list underneath, so the eye knows immediately
+  which tier is the subject and which is the detail.
+*/
+.showcase-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  /*
+    Height comes from the content. A fixed `min-height` looked right while the avatars were small, but
+    once they grew it became a box with the content centred inside — the leftover space sat as a gap
+    under "1 篇 始于 2026" and pushed the list further from the avatars than the hierarchy needs.
+  */
+  padding-block: 1.5rem 0.5rem;
+  text-align: center;
+}
+
+/*
+  The title sits in the top-left corner, out of the flow. Taken out of flow on purpose: the avatars and
+  the context below them are centred, and a title in the same column would either drag that block off
+  centre or force the whole hero to be left-aligned.
+*/
+.showcase-hero-title {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  margin: 0;
+  color: hsl(var(--foreground));
+  font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+}
+
+.showcase-hero-title a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 180ms var(--ease-out-quart);
+}
+
+.showcase-hero-title a:is(:hover, :focus-visible) {
+  color: hsl(var(--primary));
+}
+
+.showcase-hero-pair {
+  display: flex;
+  align-items: center;
+  gap: 1.125rem;
+}
+
+/* Big enough to be the subject of the card, not an icon in a header row. */
+/* Big enough to be the subject of the card rather than an icon beside a heading. */
+.showcase-hero-avatar {
+  display: grid;
+  width: 8.5rem;
+  height: 8.5rem;
+  flex-shrink: 0;
+  overflow: hidden;
+  place-items: center;
+  border: 4px solid hsl(var(--primary) / 0.42);
+  border-radius: 999px;
+  background: hsl(var(--primary) / 0.12);
+  box-shadow: 0 1rem 2.25rem -1rem rgb(20 8 20 / 0.45);
+}
+
+.showcase-hero-fallback {
+  color: hsl(var(--primary));
+  font-size: 2.75rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.showcase-hero-link {
+  width: 1.375rem;
+  height: 1.375rem;
+  flex-shrink: 0;
+  color: hsl(var(--primary) / 0.75);
+}
+
+/* Context sits directly under the pair, quiet against the title. */
+.showcase-hero-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 0.625rem;
+  margin: 0;
+}
+
+.showcase-hero-count {
+  color: hsl(var(--foreground) / 0.8);
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.showcase-hero-since {
+  color: hsl(var(--muted-foreground));
+  font-size: 0.75rem;
+}
+
+.showcase-hero-empty {
+  margin: 0;
+  padding-block: 1rem;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+/* ── The layer break between hero and list ──────────────────── */
+
+/*
+  The layer break. Still a real gap and a rule, but tightened: the hero carries its own bottom padding,
+  so a large margin here was doubling up and pushing the list further from the avatars than the
+  hierarchy needs.
+*/
+.showcase-feature > .showcase-list,
+.showcase-feature > .showcase-hero-empty {
+  margin-top: 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid hsl(var(--primary) / 0.18);
+}
+
+/* ── List tier ──────────────────────────────────────────────── */
+
+.showcase-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: 12rem;
+  margin-bottom: 0;
+  padding-inline: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.showcase-list::-webkit-scrollbar {
+  width: 4px;
+}
+
+.showcase-list::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: hsl(var(--primary) / 0.3);
+}
+
+/*
+  Each entry is a row of its own: rounded, hairline-bordered, with its own surface. A category of
+  three then reads as three things, which a bare list of lines could not say.
+*/
+.showcase-entry {
+  display: flex;
+  align-items: baseline;
+  gap: 0.625rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid hsl(var(--primary) / 0.14);
+  border-radius: 0.625rem;
+  background: color-mix(in oklab, var(--gradient-bg-start) 55%, transparent);
+  color: hsl(var(--foreground) / 0.84);
+  font-size: 0.8125rem;
+  transition:
+    background-color 180ms var(--ease-out-quart),
+    border-color 180ms var(--ease-out-quart),
+    color 180ms var(--ease-out-quart);
+}
+
+.showcase-entry:is(:hover, :focus-visible) {
+  border-color: hsl(var(--primary) / 0.4);
+  background: hsl(var(--primary) / 0.1);
+  color: hsl(var(--primary));
+}
+
+.showcase-entry-index {
+  flex-shrink: 0;
+  color: hsl(var(--muted-foreground) / 0.75);
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.6875rem;
+}
+
+.showcase-entry-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.showcase-entry-date {
+  flex-shrink: 0;
+  color: hsl(var(--muted-foreground) / 0.85);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.showcase-feature-empty,
+.showcase-block-empty {
+  margin: 0;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+/* ── 3 · Profile card with the stack at its foot ────────────── */
+
+.showcase-aside {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  /*
+    As tall as its own content, not stretched to the feature beside it. The column is one identity
+    block; a stretched card would leave a long empty tail under the stats.
+  */
+  align-self: start;
+  gap: 1rem;
+}
+
+.showcase-profile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1.25rem 1.25rem 1rem;
+  border-radius: 1rem;
+  background: color-mix(in oklab, var(--gradient-bg-start) 82%, transparent);
+  box-shadow: 0 1rem 2.5rem -1.5rem rgb(20 8 20 / 0.3);
+  text-align: center;
+}
+
+.showcase-avatar {
+  display: block;
+  width: 5rem;
+  height: 5rem;
+  overflow: hidden;
+  border: 2px solid hsl(var(--primary) / 0.35);
+  border-radius: 999px;
+  transition: border-color 220ms var(--ease-out-quart);
+}
+
+.showcase-avatar:is(:hover, :focus-visible) {
+  border-color: hsl(var(--primary) / 0.8);
+}
+
+.showcase-name {
+  margin: 0;
+  color: hsl(var(--foreground));
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.showcase-sub {
+  margin: 0;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.6875rem;
+  line-height: 1.4;
+}
+
+.showcase-stats {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  margin: 0.375rem 0 0;
+}
+
+.showcase-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.0625rem;
+  color: inherit;
+  transition: color 200ms var(--ease-out-quart);
+}
+
+.showcase-stat:is(:hover, :focus-visible) {
+  color: hsl(var(--primary));
+}
+
+.showcase-stat-value {
+  order: -1;
+  margin: 0;
+  color: hsl(var(--foreground));
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.showcase-stat-label {
+  color: hsl(var(--muted-foreground));
+  font-size: 0.625rem;
+  letter-spacing: 0.04em;
+}
+
+/*
+  The stack is a footer inside the profile card: a hairline separates it from the stats, so it reads
+  as extra detail about the same identity rather than as a second panel.
+*/
+.showcase-stack {
+  width: 100%;
+  margin-top: 0.375rem;
+  padding-top: 0.625rem;
+  border-top: 1px solid hsl(var(--primary) / 0.14);
+}
+
+.showcase-stack-title {
+  display: block;
+  margin-bottom: 0.375rem;
+  color: hsl(var(--muted-foreground) / 0.85);
+  font-size: 0.625rem;
+  letter-spacing: 0.08em;
+}
+
+.showcase-stack-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.showcase-chip {
+  padding: 0.1875rem 0.4375rem;
+  border-radius: 0.375rem;
+  background: hsl(var(--primary) / 0.1);
+  color: hsl(var(--foreground) / 0.7);
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.625rem;
+  letter-spacing: 0.02em;
+  transition:
+    color 200ms var(--ease-out-quart),
+    background-color 200ms var(--ease-out-quart);
+}
+
+.showcase-chip:hover {
+  background: hsl(var(--primary) / 0.18);
+  color: hsl(var(--primary));
+}
+
+/* ── Optional notes block ───────────────────────────────────── */
+
+.showcase-notes {
+  padding: 1rem;
+  border-radius: 1rem;
+  background: color-mix(in oklab, var(--gradient-bg-start) 82%, transparent);
+  box-shadow: 0 1rem 2.5rem -1.5rem rgb(20 8 20 / 0.3);
+}
+
+.showcase-block-title {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0 0 0.625rem;
+  color: hsl(var(--primary));
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.showcase-notes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: hsl(var(--foreground) / 0.76);
+  font-size: 0.78125rem;
+  line-height: 1.5;
+}
+
+.showcase-notes-list > li {
+  padding-left: 0.625rem;
+  border-left: 2px solid hsl(var(--primary) / 0.3);
+}
+
+/* ── 4 · Tile row ───────────────────────────────────────────── */
+
+.showcase-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/*
+  Each tile tints itself from the theme's primary at a different strength rather than hard-coding
+  the reference site's blue/orange/green — the same row-of-blocks rhythm in one hue family. The
+  opaque base keeps each block readable over the pinned photo.
+*/
+.showcase-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0.5rem 1rem;
+  border-radius: 0.75rem;
+  background:
+    linear-gradient(hsl(var(--primary) / 0.22), hsl(var(--primary) / 0.16)),
+    color-mix(in oklab, var(--gradient-bg-start) 94%, transparent);
+  box-shadow: 0 0.5rem 1.25rem -0.75rem rgb(20 8 20 / 0.3);
+  color: hsl(var(--primary));
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  transition:
+    background-color 220ms var(--ease-out-quart),
+    color 220ms var(--ease-out-quart);
+}
+
+.showcase-tile:is(:hover, :focus-visible) {
+  background:
+    linear-gradient(hsl(var(--primary) / 0.34), hsl(var(--primary) / 0.26)),
+    color-mix(in oklab, var(--gradient-bg-start) 94%, transparent);
+}
+
+.showcase-tiles > li:nth-child(2) .showcase-tile {
+  background:
+    linear-gradient(hsl(var(--primary) / 0.14), hsl(var(--primary) / 0.1)),
+    color-mix(in oklab, var(--gradient-bg-start) 94%, transparent);
+}
+
+.showcase-tiles > li:nth-child(3) .showcase-tile {
+  background:
+    linear-gradient(hsl(var(--primary) / 0.3), hsl(var(--primary) / 0.22)),
+    color-mix(in oklab, var(--gradient-bg-start) 94%, transparent);
+}
+
+/* ── Responsive ─────────────────────────────────────────────── */
+
+@media (992px >= width) {
+  /*
+    Phones and tablets drop the band. It is a wide billboard: stacked, it becomes several screens of
+    scrolling before the first post, which is the opposite of what a homepage needs on a small screen.
+  */
+  .home-showcase {
+    display: none;
+  }
+}
+
+/* ── Recent posts card ──────────────────────────────────────── */
+
+.showcase-recent {
+  padding: 0.875rem 1rem;
+  border-radius: 1rem;
+  background: color-mix(in oklab, var(--gradient-bg-start) 82%, transparent);
+  box-shadow: 0 1rem 2.5rem -1.5rem rgb(20 8 20 / 0.3);
+}
+
+.showcase-recent-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.showcase-recent-item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.1875rem 0;
+  color: hsl(var(--foreground) / 0.76);
+  font-size: 0.78125rem;
+  line-height: 1.4;
+  transition: color 200ms var(--ease-out-quart);
+}
+
+.showcase-recent-item:is(:hover, :focus-visible) {
+  color: hsl(var(--primary));
+}
+
+.showcase-recent-index {
+  flex-shrink: 0;
+  color: hsl(var(--muted-foreground) / 0.75);
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.6875rem;
+}
+
+.showcase-recent-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.showcase-recent-date {
+  flex-shrink: 0;
+  color: hsl(var(--muted-foreground) / 0.8);
+  font-size: 0.6875rem;
+}

@@ -1,0 +1,246 @@
+---
+/**
+ * HomeShowcase — the billboard band above the homepage post list.
+ *
+ * Four blocks, each with one job:
+ *
+ *   1 news strip      site news, rotating; edited in `homeShowcase.news`
+ *   2 wide poster     the promoted category (`homeShowcase.someoneCategory`) and its latest posts
+ *   3 side column     tech stack, plus a spare slot that renders only when given content
+ *   4 tile row        every other featured category
+ *
+ * All of it is driven by `config/site.yaml` — the band is content, so changing it should not mean
+ * editing a component. Colours, radii and type come from this theme's tokens.
+ */
+
+import ResponsiveImage from '@components/common/ResponsiveImage.astro';
+import { siteConfig } from '@constants/site-config';
+import { getLqipStyle } from '@lib/lqip';
+import { withBase } from '@lib/utils';
+import { Icon } from 'astro-icon/components';
+import { localizedPath } from '@/i18n';
+
+interface ShowcasePost {
+  title: string;
+  href: string;
+  date: string;
+}
+
+interface Props {
+  locale: string;
+  /** 1 — site news lines; the strip rotates through them. */
+  news: string[];
+  /** 3 — tech-stack badges. */
+  techStack: string[];
+  /** 2 — the promoted category: its name, link, post count and newest posts. */
+  feature: {
+    label: string;
+    href?: string;
+    count: number;
+    posts: ShowcasePost[];
+    /** That category's avatar: a post cover, or a pool image. Rendered as a letter when absent. */
+    avatar?: string;
+    /** Optional line beside the count, e.g. the year this category started. */
+    since?: string;
+  };
+  /** 4 — the remaining featured categories. */
+  tiles: { label: string; href: string }[];
+  /** 3 — site totals shown under the avatar. */
+  stats: { posts: number; categories: number; tags: number };
+  /** 3 — newest posts, shown in their own card under the profile card. */
+  recent: ShowcasePost[];
+  /** 3 — optional extra lines under the profile card; the slot stays hidden when empty. */
+  notes?: string[];
+}
+
+const { locale, news, techStack, feature, tiles, stats, recent, notes = [] } = Astro.props;
+
+const avatar = siteConfig.avatar ?? '/img/avatar.webp';
+const counters = [
+  { label: '文章', value: stats.posts, href: localizedPath('/', locale) },
+  { label: '分类', value: stats.categories, href: localizedPath('/categories', locale) },
+  { label: '标签', value: stats.tags, href: localizedPath('/tags', locale) },
+];
+
+/** The strip rotates only when there is more than one line; a paused strip on one line looks broken. */
+const rotatingNews = news.length > 1 ? news : news.slice(0, 1);
+---
+
+<section class="home-showcase" aria-label={siteConfig.title}>
+  {/* 1 — 本站新闻 */}
+  {rotatingNews.length > 0 && (
+    <div class="showcase-ticker" data-news-root={rotatingNews.length > 1 ? '' : undefined}>
+      <span class="showcase-ticker-tag">NEW</span>
+      <span class="showcase-ticker-viewport">
+        <span class="showcase-ticker-track" data-news-track>
+          {rotatingNews.map((line) => <span class="showcase-ticker-line">{line}</span>)}
+        </span>
+      </span>
+    </div>
+  )}
+
+  <div class="showcase-grid">
+    {/*
+      2 — 分类：某人
+
+      Two tiers, deliberately unequal:
+
+      · the hero tier — the two avatars, joined, with the title above and the context below. Centred,
+        larger, and given about two fifths of the card's height. This is what the block is about.
+      · the list tier — the posts, each its own rounded row with a hairline border, set apart from the
+        hero by a rule and a real gap so the two tiers read as separate layers rather than as one
+        column of text.
+    */}
+    <div class="showcase-feature">
+      <div class="showcase-hero">
+        <h2 class="showcase-hero-title">
+          {feature.href ? <a href={feature.href}>{feature.label}</a> : feature.label}
+        </h2>
+
+        <div class="showcase-hero-pair">
+          <span class="showcase-hero-avatar" style={getLqipStyle(avatar)} title={siteConfig.title}>
+            <ResponsiveImage
+              src={avatar}
+              maxWidth={320}
+              sizes="120px"
+              loading="lazy"
+              alt={siteConfig.name ?? siteConfig.title}
+              class="h-full w-full object-cover"
+            />
+          </span>
+
+          <Icon name="ri:links-line" class="showcase-hero-link" aria-hidden="true" />
+
+          <span
+            class="showcase-hero-avatar"
+            style={feature.avatar ? getLqipStyle(feature.avatar) : undefined}
+            title={feature.label}
+          >
+            {feature.avatar ? (
+              <img src={withBase(feature.avatar)} alt={feature.label} loading="lazy" decoding="async" class="h-full w-full object-cover" />
+            ) : (
+              <span class="showcase-hero-fallback" aria-hidden="true">{feature.label.slice(0, 1)}</span>
+            )}
+          </span>
+        </div>
+
+        <p class="showcase-hero-meta">
+          <span class="showcase-hero-count">{feature.count} 篇</span>
+          {feature.since && <span class="showcase-hero-since">始于 {feature.since}</span>}
+        </p>
+      </div>
+
+      {/*
+        The list tier. Each entry is a row of its own — rounded, hairline-bordered — so a category of
+        three reads as three things rather than as a paragraph. Scrolls once it outgrows its window.
+      */}
+      {feature.posts.length > 0 ? (
+        <ul class="showcase-list">
+          {feature.posts.map((post, index) => (
+            <li>
+              <a href={post.href} class="showcase-entry">
+                <span class="showcase-entry-index">{String(index + 1).padStart(2, '0')}</span>
+                <span class="showcase-entry-name">{post.title}</span>
+                <span class="showcase-entry-date">{post.date}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="showcase-hero-empty">这一栏还没有内容。</p>
+      )}
+    </div>
+
+
+    {/* 3 — 个人卡片（头像 + 站点名 + 统计），技术栈叠在卡片底部 */}
+    <div class="showcase-aside">
+      <div class="showcase-profile">
+        <a href={localizedPath('/about', locale)} class="showcase-avatar" style={getLqipStyle(avatar)}>
+          <ResponsiveImage
+            src={avatar}
+            maxWidth={320}
+            sizes="120px"
+            loading="eager"
+            alt={siteConfig.author ?? siteConfig.name ?? ''}
+            class="h-full w-full object-cover"
+          />
+        </a>
+        <p class="showcase-name">{siteConfig.title}</p>
+        <p class="showcase-sub">{siteConfig.alternate ?? siteConfig.description}</p>
+        <dl class="showcase-stats">
+          {counters.map((counter) => (
+            <a href={counter.href} class="showcase-stat">
+              <dt class="showcase-stat-label">{counter.label}</dt>
+              <dd class="showcase-stat-value">{counter.value}</dd>
+            </a>
+          ))}
+        </dl>
+
+        {/*
+          Tech stack sits at the foot of the profile card, not in a card of its own: the column is
+          one identity block, and a stack of separate panels was reading as a second column.
+        */}
+        {techStack.length > 0 && (
+          <div class="showcase-stack">
+            <span class="showcase-stack-title">技术栈</span>
+            <ul class="showcase-stack-list">
+              {techStack.map((name) => <li class="showcase-chip">{name}</li>)}
+            </ul>
+          </div>
+        )}
+      </div>
+
+      {/*
+        Newest posts in their own card. Kept separate from the profile card on purpose: the profile
+        is who this site is, this is what changed — two different questions, so two blocks.
+      */}
+      {recent.length > 0 && (
+        <div class="showcase-recent">
+          <p class="showcase-block-title">
+            <Icon name="ri:history-line" class="size-3.5" aria-hidden="true" />
+            最近更新
+          </p>
+          <ul class="showcase-recent-list">
+            {recent.map((post, index) => (
+              <li>
+                <a href={post.href} class="showcase-recent-item">
+                  <span class="showcase-recent-index">{String(index + 1).padStart(2, '0')}</span>
+                  <span class="showcase-recent-name">{post.title}</span>
+                  <span class="showcase-recent-date">{post.date}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {/* Spare slot: renders only when `notes` has content, so nothing empty is reserved. */}
+      {notes.length > 0 && (
+        <div class="showcase-notes">
+          <p class="showcase-block-title">
+            <Icon name="ri:sticky-note-line" class="size-3.5" aria-hidden="true" />
+            随手记
+          </p>
+          <ul class="showcase-notes-list">
+            {notes.map((note) => <li>{note}</li>)}
+          </ul>
+        </div>
+      )}
+    </div>
+  </div>
+
+  {/* 4 — 其余分类 */}
+  {tiles.length > 0 && (
+    <ul class="showcase-tiles">
+      {tiles.map((tile) => (
+        <li>
+          <a href={tile.href} class="showcase-tile">{tile.label}</a>
+        </li>
+      ))}
+    </ul>
+  )}
+</section>
+
+<script>
+  import '@scripts/news-ticker';
+</script>

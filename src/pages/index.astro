@@ -1,13 +1,26 @@
 ---
+import HomeShowcase from '@components/home/HomeShowcase.astro';
 import HomeSider from '@components/layout/HomeSider.astro';
 import PostList from '@components/post/PostList.astro';
 import Cover from '@components/ui/cover/Cover.astro';
 import { CONTENT_PADDING, PAGINATION } from '@constants/layout';
-import { seoConfig, siteConfig } from '@constants/site-config';
+import { homeShowcaseConfig, randomCoverPool, seoConfig, siteConfig } from '@constants/site-config';
 import Layout from '@layouts/Layout.astro';
 import TwoColumnLayout from '@layouts/TwoColumnLayout.astro';
-import { getHomePagePosts } from '@lib/content';
+import { pickPoolCover } from '@lib/config/cover-pool';
+import { categoryMap } from '@lib/config/site';
+import {
+  getAllTags,
+  getCategoryList,
+  getHomePagePosts,
+  getPostCount,
+  getSortedPosts,
+  translateCategoryName,
+} from '@lib/content';
+import { getPostSlug } from '@lib/content/locale';
 import { toPostCardDataList } from '@lib/content/transforms';
+import { displayDate } from '@lib/date';
+import { encodeSlug } from '@lib/route';
 import type { Page } from 'astro';
 import type { BlogPost } from 'types/blog';
 import CategoryCards from '@/components/post/CategoryCards.astro';
@@ -52,11 +65,89 @@ const page: Page<BlogPost> = {
     last: `${postsBaseUrl}/${Math.ceil(totalRegularPosts / pageSize)}`,
   },
 };
+
+// ── Showcase band data ────────────────────────────────────────────────────────
+// Four blocks, four jobs. All of the content comes from `config/site.yaml`, so editing the band
+// never means editing this file.
+
+const allPosts = await getSortedPosts(locale);
+const { countMap } = await getCategoryList(locale);
+
+/** 1 — 本站新闻。YAML 里写什么就显示什么。 */
+const showcaseNews = homeShowcaseConfig.news;
+
+/** 3 — 技术栈。YAML 里加一行就多一个标签。 */
+const showcaseTech = homeShowcaseConfig.techStack;
+
+/**
+ * 2 — 被单独展示的分类（默认「某人」）。取它的文章数与前几篇，链接指向分类页。
+ * 分类名走 `categoryMap` 换成 URL slug，所以 YAML 里写中文即可。
+ */
+const featureName = homeShowcaseConfig.someoneCategory;
+const featureSlug = categoryMap[featureName];
+const featurePosts = allPosts.filter((post) => {
+  const first = post.data.categories?.[0];
+  const name = typeof first === 'string' ? first : Array.isArray(first) ? first[0] : '';
+  return name === featureName;
+});
+
+const showcaseFeature = {
+  label: translateCategoryName(featureName, locale),
+  href: featureSlug ? localizedPath(`/categories/${featureSlug}`, locale) : undefined,
+  count: featurePosts.length,
+  // That category's own avatar: its newest post cover, else a pool image. Falls back to a letter.
+  avatar: featurePosts.find((post) => post.data.cover)?.data.cover ?? pickPoolCover(randomCoverPool, featureName),
+  since: featurePosts.length ? String(new Date(featurePosts[featurePosts.length - 1].data.date).getFullYear()) : undefined,
+  // Up to 8: the card's list scrolls, so showing only a few would never fill its window.
+  posts: featurePosts.slice(0, 8).map((post) => ({
+    title: post.data.title ?? '',
+    href: localizedPath(`/post/${encodeSlug(getPostSlug(post))}`, locale),
+    date: post.data.date ? displayDate.datetime(post.data.date) : '',
+  })),
+};
+
+/** 4 — 其余精选分类，排除已单独展示的那一个。 */
+const showcaseTiles = (siteConfig.featuredCategories ?? [])
+  .filter((category) => Boolean(category.label && category.link))
+  .filter((category) => translateCategoryName(category.label as string, locale) !== showcaseFeature.label)
+  .map((category) => ({
+    label: translateCategoryName(category.label as string, locale),
+    href: localizedPath(`/categories/${category.link}`, locale),
+  }));
+
+/** 3 — 头像卡片下方的站点统计。 */
+const showcaseStats = {
+  posts: await getPostCount(locale),
+  categories: Object.keys(countMap).length,
+  tags: Object.keys(getAllTags(allPosts)).length,
+};
+
+/** 3 — 最近更新，单独一张卡。 */
+const showcaseRecent = allPosts.slice(0, 3).map((post) => ({
+  title: post.data.title ?? '',
+  href: localizedPath(`/post/${encodeSlug(getPostSlug(post))}`, locale),
+  date: post.data.date ? displayDate.datetime(post.data.date) : '',
+}));
+
+/** 3 — 预留位：`homeShowcase.notes` 有内容才渲染，没有就不占空间。 */
+const showcaseNotes: string[] = [];
 ---
 
 <Layout locale={locale} title={seoConfig.title}>
   <TwoColumnLayout>
     <Cover slot="cover" />
+    {/* Full-width band above both columns: ticker, poster, side panel, category tiles. */}
+    <HomeShowcase
+      slot="band"
+      locale={locale}
+      news={showcaseNews}
+      techStack={showcaseTech}
+      feature={showcaseFeature}
+      tiles={showcaseTiles}
+      stats={showcaseStats}
+      recent={showcaseRecent}
+      notes={showcaseNotes}
+    />
     <HomeSider slot="sider" />
     <div
       class={`bg-gradient-start shadow-box tablet:shadow-none flex flex-col gap-4 overflow-clip ${CONTENT_PADDING.standard}`}

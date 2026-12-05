@@ -1,6 +1,6 @@
 ---
 import EmptySvg from '@components/svg/EmptySvg';
-import { contentConfig, defaultCoverList } from '@constants/site-config';
+import { contentConfig, defaultCoverList, randomCoverPool } from '@constants/site-config';
 import type { Page } from 'astro';
 import { shuffle } from 'es-toolkit';
 import type { BlogPost, PostCardData } from 'types/blog';
@@ -18,7 +18,12 @@ interface Props {
 
 const { posts, page, showPaginator = true, baseUrl, isHomePage = false } = Astro.props;
 const locale = getLocaleFromUrl(Astro.url.pathname);
-const covers = shuffle(defaultCoverList);
+/*
+  Covers for posts that declare none. The curated pool comes first: those images were picked because
+  they look right as covers, so they should be what readers actually see. The built-in list stays as
+  the fallback for a site that has not set up a pool.
+*/
+const covers = shuffle(randomCoverPool.length > 0 ? randomCoverPool : defaultCoverList);
 
 const imagePosition = contentConfig.postCardImagePosition;
 const isUniformPosition = imagePosition !== 'alternating';

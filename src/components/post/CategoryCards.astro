@@ -3,7 +3,8 @@ import { Badge } from '@components/ui/badge';
 import { Button } from '@components/ui/button';
 import { categoryMap } from '@constants/category';
 import { Routes } from '@constants/router';
-import { siteConfig } from '@constants/site-config';
+import { randomCoverPool, siteConfig } from '@constants/site-config';
+import { resolveCategoryCover } from '@lib/config/cover-pool';
 import {
   type Category,
   getCategoryByLink,
@@ -24,7 +25,8 @@ import FlippedCard from './FlippedCard.astro';
 interface CategoryWithPosts {
   link: string;
   label?: string;
-  image: string;
+  /** Resolved cover, or `undefined` when the chosen mode had nothing to give. */
+  image: string | undefined;
   posts: PostRef[];
   category: Category | null;
   parentCategory: Category | null;
@@ -37,10 +39,24 @@ const categoryPosts: CategoryWithPosts[] = await Promise.all(
   siteConfig.featuredCategories?.map(async (category) => {
     const categoryInfo = getCategoryByLink(categories, category?.link);
     const posts = await getPostsByCategory(categoryInfo?.name ?? '', locale);
+
+    /*
+      Cover by explicit mode — `cover: fixed | post | random` in YAML. Not a fallback chain: what the
+      author writes is what happens. When the chosen mode has nothing to give, the card renders its
+      gradient background with no image rather than quietly borrowing another mode's answer.
+    */
+    const resolution = resolveCategoryCover({
+      mode: category.cover ?? 'post',
+      image: category.image,
+      postCovers: posts.map((post) => post.data.cover),
+      pool: randomCoverPool,
+      seed: category.link,
+    });
+
     return {
       link: category.link,
       label: category?.label,
-      image: category.image,
+      image: resolution.image,
       category: categoryInfo,
       parentCategory: getParentCategory(categoryInfo, categories),
       posts: toPostRefs(posts),
@@ -63,15 +79,22 @@ const categoryPosts: CategoryWithPosts[] = await Promise.all(
       const displayName = translateCategoryName(category?.label ?? categoryInfo?.name ?? '', locale);
       return (
         <FlippedCard className="motion-reveal">
-          <div slot="front" class="flex-center relative h-full rounded-md px-2 py-4">
-            <img
-              style={getLqipStyle(category.image)}
-              src={withBase(category.image)}
-              alt={category.label}
-              loading="lazy"
-              decoding="async"
-              class="absolute inset-0 -z-10 h-full w-full rounded-md object-cover"
-            />
+          <div
+            slot="front"
+            class:list={['flex-center relative h-full rounded-md px-2 py-4', !category.image && 'bg-primary/15']}
+          >
+            {
+              category.image && (
+                <img
+                  style={getLqipStyle(category.image)}
+                  src={withBase(category.image)}
+                  alt={category.label}
+                  loading="lazy"
+                  decoding="async"
+                  class="absolute inset-0 -z-10 h-full w-full rounded-md object-cover"
+                />
+              )
+            }
             <div class="bg-shoka-card-mask absolute inset-0 -z-10 h-full w-full rounded-md opacity-25" />
             <h2 class="text-2xl text-white">{displayName}</h2>
             {parentCategory?.name ? (
@@ -80,7 +103,7 @@ const categoryPosts: CategoryWithPosts[] = await Promise.all(
               </Badge>
             ) : null}
           </div>
-          <div slot="back" class="bg-card relative h-full flex-col rounded-md px-6 pt-16 pb-4">
+          <div slot="back" class="category-card-face bg-card relative h-full flex-col rounded-md px-6 pt-16 pb-4">
             <div
               class={cn(
                 'from-gradient-shoka-button-start to-gradient-shoka-button-end absolute top-4 -left-4 grid h-8 max-w-[calc(100%+2rem)] place-items-center rounded-r-md bg-linear-to-l px-4',
